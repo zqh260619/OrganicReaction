@@ -603,15 +603,15 @@ class test(Scene):
         self.play(FadeOut(side_H2O_mob),run_time=0.4)
         side_mob.remove(side_H2O_mob)
 
-        #第二分子氯代丙酮：羰基碳 C4 在 C3 右上 30°；sp2 的三个方向 O(30°)、H3C(150°)、CH2Cl(270°) 互成 120°
+        #第二分子氯代丙酮：羰基碳 C4 在 C3 右上 30°；sp2 的三个方向 O(150°)、H3C(270°)、CH2Cl(30°) 互成 120°，Cl 在 CH2Cl 的 330°
         side_C3_pos=np.array(side_mob.atomic_clusters["C3"]["pos"])
         side_C4_pos=side_C3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side_mob.attributes.length_global
         side_mob.atomic_clusters["C4"]={Mobject:None,"pos":side_C4_pos,"adj":[],Bond:[]}
-        side_mob.add_atom(name="O2",direction=30*DEGREES,text=r"\mathrm{O}",
+        side_mob.add_atom(name="O2",direction=150*DEGREES,text=r"\mathrm{O}",
                           bond_type=BondType.DOUBLE_BOND,adjacency="C4",side=0)
-        side_mob.add_atom(name="C5",direction=150*DEGREES,text=r"\mathrm{H_3C}",
+        side_mob.add_atom(name="C5",direction=270*DEGREES,text=r"\mathrm{H_3C}",
                           bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side_CH3_offset)
-        side_mob.add_atom(name="C6",direction=270*DEGREES,text=None,
+        side_mob.add_atom(name="C6",direction=30*DEGREES,text=None,
                           bond_type=BondType.NORMAL_BOND,adjacency="C4")
         side_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
                           bond_type=BondType.NORMAL_BOND,adjacency="C6")
@@ -641,9 +641,10 @@ class test(Scene):
         self.wait(1.59)
 
         #t21（音频 4.25 s）：醇盐进攻第二分子的 CH2Cl——两个 Cl 都在羟基邻位，但伯碳的 Cl 更容易被挤走
-        #关环前把 CH2Cl 转到与 O 成 60° 的位置（三元环键角），再把 Cl 转到与 O 的反方向（SN2 的背面进攻）
-        self.play(side_mob.rotate_atoms(atom_names=["C6","Cl2"],center="C4",angle=60*DEGREES,run_time=0.4))
-        self.play(side_mob.rotate_atoms(atom_names=["Cl2"],center="C6",angle=-120*DEGREES,run_time=0.3))
+        #关环前把醇盐 O 绕 C4 转 -60°（150°→90°）：与 C6 成 60° 好关环，同时正对 C6 的背面（Cl 在 330°）
+        side_O2_old_pos=np.array(side_mob.atomic_clusters["O2"]["pos"])
+        self.play(side_mob.rotate_atoms(atom_names=["O2"],center="C4",angle=-60*DEGREES,run_time=0.4))
+        side_O2_negative.shift(np.array(side_mob.atomic_clusters["O2"]["pos"])-side_O2_old_pos)
         side_C6_Cl2_bond=side_mob.bond_lookup.between("C6","Cl2")
         side_O2_C6_bond=side_mob.build_bond(start="O2",end="C6",bond_type=BondType.NORMAL_BOND)
         side_Cl2_negative=side_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -658,7 +659,7 @@ class test(Scene):
         self.play(FadeOut(side_Cl2_mob,side_Cl2_negative),run_time=0.6)
         side_mob.remove(side_Cl2_mob,side_Cl2_negative)
         side_mob.charges.pop("Cl2",None)
-        self.wait(1.75)
+        self.wait(2.05)
 
         #t22（音频 3.62 s）：加合物也可以脱水，生成 α,β-不饱和酮
         #先把环氧酮清掉，再画出还没关环的加合物（β-羟基酮）
@@ -679,13 +680,13 @@ class test(Scene):
         side2_C3_pos=np.array(side2_mob.atomic_clusters["C3"]["pos"])
         side2_C4_pos=side2_C3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side2_mob.attributes.length_global
         side2_mob.atomic_clusters["C4"]={Mobject:None,"pos":side2_C4_pos,"adj":[],Bond:[]}
-        side2_mob.add_atom(name="C5",direction=150*DEGREES,text=r"\mathrm{H_3C}",
+        side2_mob.add_atom(name="C5",direction=270*DEGREES,text=r"\mathrm{H_3C}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side_CH3_offset)
-        side2_mob.add_atom(name="C6",direction=270*DEGREES,text=None,
+        side2_mob.add_atom(name="C6",direction=30*DEGREES,text=None,
                            bond_type=BondType.NORMAL_BOND,adjacency="C4")
         side2_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
-        side2_mob.add_atom(name="O2",direction=30*DEGREES,text=r"\mathrm{O}",
+        side2_mob.add_atom(name="O2",direction=150*DEGREES,text=r"\mathrm{O}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C4")
         side2_mob.add_atom(name="H3",direction=150*DEGREES,text=r"\mathrm{H}",
                            bond_type=BondType.NORMAL_BOND,adjacency="O2")
@@ -693,7 +694,7 @@ class test(Scene):
         self.play(Create(side2_mob),run_time=0.6)
 
         #脱水后 C4 变 sp2，先把 CH3 与 CH2Cl 临时转到互成 120° 的位置
-        self.play(side2_mob.rotate_atoms(atom_names=["C5"],center="C4",angle=-60*DEGREES,run_time=0.3),
+        self.play(side2_mob.rotate_atoms(atom_names=["C5"],center="C4",angle=60*DEGREES,run_time=0.3),
                   side2_mob.rotate_atoms(atom_names=["C6","Cl2"],center="C4",angle=60*DEGREES,run_time=0.3))
         #脱水：C3 上的 α-H 与羟基 H 一起变成水，C3-C4 的单键变成双键
         side2_C3_H2_bond=side2_mob.bond_lookup.between("C3","H2")
