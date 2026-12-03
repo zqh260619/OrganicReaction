@@ -539,6 +539,8 @@ class test(Scene):
         sulfone_mob.charges.pop("O3",None)
         self.wait(2)
 
+        #Side Reactions
+
         #副反应（1）：羰基类——烯醇负离子进攻另一分子α-氯代酮的羰基，加合物再关环成环氧酮
         #t19（音频 5.45 s）：标题保留、其余对象淡出，画出氯代丙酮
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=1.5)
@@ -642,9 +644,7 @@ class test(Scene):
 
         #t21（音频 4.25 s）：醇盐进攻第二分子的 CH2Cl——两个 Cl 都在羟基邻位，但伯碳的 Cl 更容易被挤走
         #关环前把醇盐 O 绕 C4 转 -60°（150°→90°）：与 C6 成 60° 好关环，同时正对 C6 的背面（Cl 在 330°）
-        side_O2_old_pos=np.array(side_mob.atomic_clusters["O2"]["pos"])
         self.play(side_mob.rotate_atoms(atom_names=["O2"],center="C4",angle=-60*DEGREES,run_time=0.4))
-        side_O2_negative.shift(np.array(side_mob.atomic_clusters["O2"]["pos"])-side_O2_old_pos)
         side_C6_Cl2_bond=side_mob.bond_lookup.between("C6","Cl2")
         side_O2_C6_bond=side_mob.build_bond(start="O2",end="C6",bond_type=BondType.NORMAL_BOND)
         side_Cl2_negative=side_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -970,10 +970,8 @@ class test(Scene):
 
         #t30（音频 4.25 s）：Claisen 缩合——醇盐的 O- 变回 C=O，EtO- 带着电子离去，得 β-酮酸酯
         #缩合后 C4 变回 sp2，先把 O3 与 CH2Cl 转到 120° 的位置，并让 O 上的负电荷跟着 O3 一起动
-        side6_O3_old_pos=np.array(side6_mob.atomic_clusters["O3"]["pos"])
         self.play(side6_mob.rotate_atoms(atom_names=["O3"],center="C4",angle=-60*DEGREES,run_time=0.35),
                   side6_mob.rotate_atoms(atom_names=["C5","Cl2"],center="C4",angle=-60*DEGREES,run_time=0.35))
-        side6_O3_negative.shift(np.array(side6_mob.atomic_clusters["O3"]["pos"])-side6_O3_old_pos)
         side6_C4_O3_double2=side6_mob.build_bond(start="C4",end="O3",bond_type=BondType.DOUBLE_BOND)
         side6_C4_O4_bond=side6_mob.bond_lookup.between("C4","O4")
         side6_EtO_negative=side6_mob.build_charge(text="O4",pos=UR,charge_type=ChargeType.NEGATIVE)
