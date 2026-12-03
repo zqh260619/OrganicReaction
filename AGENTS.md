@@ -14,6 +14,7 @@
   - 渲染失败时先定位原因（环境 vs 代码）再决定怎么办，并如实说明未验证项及原因，不因报错就跳过验证。
 - 封面等静态配图：纯黑底、白色 LaTeX（ctex）文本与白色线框为主体；允许非居中排版（标题左对齐 + 图示居右下）与少量彩色点缀（整套封面只用一两个彩色色相，不限定用在哪些对象上）；**视频画面本身仍保持纯白、居中**。
 - 探讨化学原理（机理、副反应、选择性、反应性判断等）时，每个论断都必须有文献或教材支撑；区分「直接文献 / 教材共识 / 合理推断」，推断必须明确标注，不得当作定论。
+- 画化学结构式保持正常键角：sp2 碳的键角一律 120°；sp3 碳只连不超过三个原子团时也尽量 120°；连四个原子团时参照现有画法（如 120°/60°/60°/120°）；不要出现 180° 键角的 sp2 碳。三元环 60°、SN2 背面进攻共线这类反应几何，允许在电子迁移开始前单独做一次临时旋转到位。
 
 ## 代码与文件约定
 
@@ -86,6 +87,7 @@
 - 两个反复踩到的「场景成员关系」坑：
   1. `electron_migration`（以及某些 `self.add(...)`）会把 `StructuralFormula` 从 `Scene.mobjects` 中**拆散**；此后往结构式里新增的对象必须显式 `self.add(...)` 才会渲染。注意 `FadeIn`/`Create`/`Write` 是 introducer，`Scene.add_mobjects_from_animations` 会跳过它们，只加 `FadeIn` 救不回来。
   2. `rotate_atoms` 的动画 `mobject` 就是结构式本身且不是 introducer，会把结构式**重新聚合回场景**；此后 `sf.add(x)` 会立刻渲染 x。所以「替换原子文本」这类改动要把原子表更新（`remove` / `atomic_clusters[...][Mobject]=` / `add`）放到 `self.play` **之后**，否则新标签会在形变前闪现。
+- `rotate_atoms` 会带着挂在该原子上的电荷一起动（动画内部逐帧 `sf.charges[name].move_to(...)`）；因此不要旋转后再手动平移该电荷，否则会平移两次、电荷飞到画面外。电荷位置只在旋转动画里交给 `rotate_atoms` 处理。
 - manim 0.22 的场景成员语义（实测）：`ReplacementTransform` 收尾走 `Scene.replace`，它在**父组里就地换掉子对象**、不解散分组；只有 `Scene.remove`（`FadeOut`、`self.remove` 的收尾）会经 `restructure_mobjects` 把组拆开——“拆散”只由后者引起。
 - manim 的 `FadeOut` 收尾会走 `clean_up_from_scene` → `interpolate(0)`，把对象的**透明度复原成 1**（实测 0.0 → 1.0，它只是不在场景里而已）。所以已淡出的对象**必须从组里 `remove`**，否则之后整组再 `FadeOut` 时 manim 会把组重新加回场景，这些对象以不透明度 1 重新出场（闪现）。
 - manim 0.22 把 `Mobject.get_width/get_height/get_depth/get_points` 降为兼容层（返回同名属性并抛 `DeprecationWarning`）；新代码一律用 `.width/.height/.depth/.points`（仓库现有代码没有调用它们）。
