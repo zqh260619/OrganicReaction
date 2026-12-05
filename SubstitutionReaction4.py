@@ -588,11 +588,18 @@ class test(Scene):
         #t20（音频 5.59 s）：HO- 拔 α-H，水离开，第二分子氯代丙酮出现，碳负离子进攻它的羰基
         #拔 α-H：O 的负电荷变成 O-H 键，C-H 键的电子留成 α 碳上的负电荷
         side_C3_H1_bond=side_mob.bond_lookup.between("C3","H1")
+        side_C1_O1_double=side_mob.bond_lookup.between("C1","O1")
+        side_C1_C3_single=side_mob.bond_lookup.between("C1","C3")
         side_HO_H1_bond=side_mob.build_bond(start="HO",end="H1",bond_type=BondType.NORMAL_BOND)
-        side_C3_negative=side_mob.build_charge(text="C3",pos=UR,charge_type=ChargeType.NEGATIVE_COORDINATE)
+        side_C1_O1_single=side_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
+        side_C1_C3_double=side_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND)
+        side_O1_negative=side_mob.build_charge(text="O1",pos=UL,charge_type=ChargeType.NEGATIVE)
+        #C-H 键的电子变成 C1=C3 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
         step_side_deprotonation=ElectronMigrationStep(
             replace=[(side_HO_negative,side_HO_H1_bond),
-                     (side_C3_H1_bond,side_C3_negative)],
+                     BondLinePair(source=VGroup(side_C1_C3_single,side_C3_H1_bond),
+                                  target=side_C1_C3_double),
+                     (side_C1_O1_double,VGroup(side_C1_O1_single,side_O1_negative))],
         )
         self.play(side_mob.electron_migration(steps=[step_side_deprotonation],run_time=1.0))
 
@@ -632,11 +639,16 @@ class test(Scene):
 
         #碳负离子进攻羰基：C3-C4 成键，C=O 变 C-O⁻
         side_C3_C4_bond=side_mob.build_bond(start="C3",end="C4",bond_type=BondType.NORMAL_BOND)
+        side_C1_O1_double2=side_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
+        side_C1_C3_single2=side_mob.build_bond(start="C1",end="C3",bond_type=BondType.NORMAL_BOND)
         side_C4_O2_double=side_mob.bond_lookup.between("C4","O2")
         side_C4_O2_single=side_mob.build_bond(start="C4",end="O2",bond_type=BondType.NORMAL_BOND)
         side_O2_negative=side_mob.build_charge(text="O2",pos=UR,charge_type=ChargeType.NEGATIVE)
+        #先由 O 上的负电荷与 C1-O1 单键恢复 C1=O1，再由 C1=C3 的一根线成新的 C3-C4 键，最后对方羰基pi电子上氧
         step_side_attack=ElectronMigrationStep(
-            replace=[(side_C3_negative,side_C3_C4_bond),
+            replace=[(VGroup(side_O1_negative,side_C1_O1_single),side_C1_O1_double2),
+                     BondLinePair(source=side_C1_C3_double,
+                                  target=VGroup(side_C1_C3_single2,side_C3_C4_bond)),
                      (side_C4_O2_double,VGroup(side_C4_O2_single,side_O2_negative))],
         )
         self.play(side_mob.electron_migration(steps=[step_side_attack],run_time=1.2))
@@ -661,8 +673,7 @@ class test(Scene):
         side_mob.charges.pop("Cl2",None)
         self.wait(2.05)
 
-        #t22（音频 3.62 s）：加合物也可以脱水，生成 α,β-不饱和酮
-        #先把环氧酮清掉，再画出还没关环的加合物（β-羟基酮）
+        #t22（音频 3.62 s）：加合物脱水成 α,β-不饱和酮（E1cb：碱拔 α-H → 烯醇负离子 → 排 OH⁻）
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
 
         #加合物：C1(=O1)-C3(H2)(Cl1)，C3-C4 成键；C4 上带 OH、CH3 和 CH2Cl
@@ -686,62 +697,100 @@ class test(Scene):
                            bond_type=BondType.NORMAL_BOND,adjacency="C4")
         side2_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
-        side2_mob.add_atom(name="O2",direction=150*DEGREES,text=r"\mathrm{O}",
-                           bond_type=BondType.NORMAL_BOND,adjacency="C4")
-        side2_mob.add_atom(name="H3",direction=150*DEGREES,text=r"\mathrm{H}",
-                           bond_type=BondType.NORMAL_BOND,adjacency="O2")
+        #羟基写成一个原子团 HO（O 在最右、落在锚点上，H 朝左避开 C4 一侧）
+        side2_HO_label=MathTex(r"\mathrm{HO}",font_size=side2_mob.attributes.font_size,tex_template=mytemplate)
+        side2_O_char=MathTex(r"\mathrm{O}",font_size=side2_mob.attributes.font_size,tex_template=mytemplate)
+        side2_HO_offset=LEFT*(side2_HO_label.width/2-side2_O_char.width/2)
+        side2_mob.add_atom(name="O2",direction=150*DEGREES,text=r"\mathrm{HO}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side2_HO_offset)
         side2_mob.add_bond(start="C3",end="C4",bond_type=BondType.NORMAL_BOND)
-        self.play(Create(side2_mob),run_time=0.6)
+        self.play(Create(side2_mob),run_time=0.5)
 
-        #脱水后 C4 变 sp2，先把 CH3 与 CH2Cl 临时转到互成 120° 的位置
-        self.play(side2_mob.rotate_atoms(atom_names=["C5"],center="C4",angle=60*DEGREES,run_time=0.3),
-                  side2_mob.rotate_atoms(atom_names=["C6","Cl2"],center="C4",angle=60*DEGREES,run_time=0.3))
-        #脱水：C3 上的 α-H 与羟基 H 一起变成水，C3-C4 的单键变成双键
+        #脱水后 C4 变 sp2：先把 CH3 与 CH2Cl 临时转到互成 120° 的位置
+        self.play(side2_mob.rotate_atoms(atom_names=["C5"],center="C4",angle=60*DEGREES,run_time=0.25),
+                  side2_mob.rotate_atoms(atom_names=["C6","Cl2"],center="C4",angle=60*DEGREES,run_time=0.25))
+
+        #HO- 从 H2 外侧靠近（标签写 HO，键正对右端的 O）
+        side2_C3_pos=np.array(side2_mob.atomic_clusters["C3"]["pos"])
+        side2_H2_pos=np.array(side2_mob.atomic_clusters["H2"]["pos"])
+        side2_H2_dir=(side2_H2_pos-side2_C3_pos)/np.linalg.norm(side2_H2_pos-side2_C3_pos)
+        side2_HO_pos=side2_H2_pos+side2_H2_dir*side2_mob.attributes.length_global
+        side2_HO_mob=AtomicCluster(text=r"\mathrm{HO}",pos=side2_HO_pos,text_offset=side2_HO_offset,
+                                   attributes=side2_mob.attributes)
+        side2_mob.register_atom(name="HO",mobject=side2_HO_mob)
+        side2_mob.add_charge(text="HO",pos=UR,charge_type=ChargeType.NEGATIVE)
+        side2_HO_negative=side2_mob.charges["HO"]
+        self.add(side2_HO_mob,side2_HO_negative)
+        self.play(FadeIn(side2_HO_mob),FadeIn(side2_HO_negative),run_time=0.3)
+
+        #第一步：碱拔 α-H——O 的负电荷变成 O-H 键；C1=O 变 C1-O⁻、C1-C3 变双键，负电荷落在羰基氧上（烯醇负离子）
         side2_C3_H2_bond=side2_mob.bond_lookup.between("C3","H2")
+        side2_HO_H2_bond=side2_mob.build_bond(start="HO",end="H2",bond_type=BondType.NORMAL_BOND)
+        side2_C1_O1_double=side2_mob.bond_lookup.between("C1","O1")
+        side2_C1_C3_single=side2_mob.bond_lookup.between("C1","C3")
+        side2_C1_O1_single=side2_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
+        side2_C1_C3_double=side2_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND)
+        side2_O1_negative=side2_mob.build_charge(text="O1",pos=UL,charge_type=ChargeType.NEGATIVE)
+        #C-H 键的电子变成 C1=C3 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
+        step_side_enolate=ElectronMigrationStep(
+            replace=[(side2_HO_negative,side2_HO_H2_bond),
+                     BondLinePair(source=VGroup(side2_C1_C3_single,side2_C3_H2_bond),
+                                  target=side2_C1_C3_double),
+                     (side2_C1_O1_double,VGroup(side2_C1_O1_single,side2_O1_negative))],
+        )
+        self.play(side2_mob.electron_migration(steps=[step_side_enolate],run_time=0.6))
+
+        #碱变成水（就地生成，不再挪位置）
+        side2_H2_mob=side2_mob.atomic_clusters["H2"][Mobject]
+        side2_H2O_mob=AtomicCluster(text=r"\mathrm{H_2O}",
+                                    pos=side2_HO_pos+np.array([0.1,0.35,0]),
+                                    attributes=side2_mob.attributes)
+        self.play(ReplacementTransform(VGroup(side2_HO_mob,side2_H2_mob,side2_HO_H2_bond),side2_H2O_mob),run_time=0.25)
+        side2_mob.remove(side2_HO_mob,side2_H2_mob,side2_HO_H2_bond)
+
+        #第二步：β-消除——O 上的负电荷变回 C=O，双键从 C1=C3 平移到 C3=C4，C-O 键的电子留成 OH- 的负电荷
         side2_C3_C4_single=side2_mob.bond_lookup.between("C3","C4")
         side2_C3_C4_double=side2_mob.build_bond(start="C3",end="C4",bond_type=BondType.DOUBLE_BOND)
+        side2_C1_C3_single2=side2_mob.build_bond(start="C1",end="C3",bond_type=BondType.NORMAL_BOND)
+        side2_C1_O1_double2=side2_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
         side2_C4_O2_bond=side2_mob.bond_lookup.between("C4","O2")
-        side2_O2_H3_bond=side2_mob.bond_lookup.between("O2","H3")
-        side2_H2_mob=side2_mob.atomic_clusters["H2"][Mobject]
-        side2_H3_mob=side2_mob.atomic_clusters["H3"][Mobject]
-        side2_O2_mob=side2_mob.atomic_clusters["O2"][Mobject]
-        side2_H2O_mob=AtomicCluster(text=r"\mathrm{H_2O}",
-                                    pos=np.array(side2_mob.atomic_clusters["O2"]["pos"])+np.array([0.9,0.8,0]),
-                                    attributes=side2_mob.attributes)
-        #C-H 键和 C-C 单键一起变成 C=C；C-O 键、O-H 键连两个 H 一起变成一分子水
-        step_side_dehydration=ElectronMigrationStep(
-            replace=[(VGroup(side2_C3_H2_bond,side2_C3_C4_single),side2_C3_C4_double),
-                     (VGroup(side2_C4_O2_bond,side2_O2_H3_bond,side2_H2_mob,side2_H3_mob,side2_O2_mob),side2_H2O_mob)],
+        side2_O2_negative=side2_mob.build_charge(text="O2",pos=UR,charge_type=ChargeType.NEGATIVE)
+        step_side_beta_elimination=ElectronMigrationStep(
+            replace=[(VGroup(side2_O1_negative,side2_C1_O1_single),side2_C1_O1_double2),
+                     BondLinePair(source=VGroup(side2_C1_C3_double,side2_C3_C4_single),
+                                  target=VGroup(side2_C1_C3_single2,side2_C3_C4_double)),
+                     (side2_C4_O2_bond,side2_O2_negative)],
         )
-        self.play(side2_mob.electron_migration(steps=[step_side_dehydration],run_time=1.2))
-        side2_mob.remove(side2_C4_O2_bond,side2_O2_H3_bond,side2_H2_mob,side2_H3_mob,side2_O2_mob)
-        side2_mob.atomic_clusters.pop("H2",None)
-        side2_mob.atomic_clusters.pop("H3",None)
-        side2_mob.atomic_clusters.pop("O2",None)
-        self.wait(1.12)
+        self.play(side2_mob.electron_migration(steps=[step_side_beta_elimination],run_time=0.6))
+
+        #离去的 OH- 移到 Cl 正上方
+        side2_O2_mob=side2_mob.atomic_clusters["O2"][Mobject]
+        side2_OH_move=np.array(side2_mob.atomic_clusters["Cl1"]["pos"])+UP*2.8-side2_O2_mob.get_center()
+        self.play(side2_O2_mob.animate.shift(side2_OH_move),
+                  side2_O2_negative.animate.shift(side2_OH_move),run_time=0.3)
+        side2_mob.atomic_clusters["O2"]["pos"]=np.array(side2_mob.atomic_clusters["O2"]["pos"])+side2_OH_move
+        self.wait(0.42)
 
         #t23（音频 5.16 s）：碳负离子也可能进攻 C-Cl 键，发生 SN2 烷基化，生成 1,4-二羰基化合物
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
 
-        #左边是氯代丙酮的碳负离子（⊖ 在 α 碳 C3 上）；右边是另一分子氯代丙酮，Cl 在 CH2Cl 的碳 C6 上
+        #左边是氯代丙酮的烯醇负离子：羰基氧带负电荷、C1=C3 是双键（α 碳上的氢已经拔掉）
         side3_mob=StructuralFormula(name="C1",pos=np.array([-0.85,0.2,0]),text=None)
         side3_mob.add_atom(name="O1",direction=90*DEGREES,text=r"\mathrm{O}",
-                           bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=0)
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
         side3_mob.add_atom(name="C2",direction=210*DEGREES,text=r"\mathrm{H_3C}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C1",text_offset=side_CH3_offset)
         side3_mob.add_atom(name="C3",direction=330*DEGREES,text=None,
-                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
-        side3_mob.add_atom(name="H2",direction=210*DEGREES,text=r"\mathrm{H}",
-                           bond_type=BondType.NORMAL_BOND,adjacency="C3")
+                           bond_type=BondType.DOUBLE_BOND,adjacency="C1")
         side3_mob.add_atom(name="Cl1",direction=270*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C3")
-        side3_mob.add_charge(text="C3",pos=UR,charge_type=ChargeType.NEGATIVE_COORDINATE)
-        side3_C3_negative=side3_mob.charges["C3"]
-        #右边分子：C6 是被进攻的碳，C6-Cl2 与 C3-C6 共线（背面进攻）；C4 是它的羰基碳，朝上
+        side3_mob.add_charge(text="O1",pos=UR,charge_type=ChargeType.NEGATIVE)
+        side3_O1_negative=side3_mob.charges["O1"]
+        #右边分子：C6 是被进攻的碳；Cl2 一开始就在 30°（与 C3-C6 共线，背面进攻，无需再转）
         side3_C3_pos=np.array(side3_mob.atomic_clusters["C3"]["pos"])
         side3_C6_pos=side3_C3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side3_mob.attributes.length_global
         side3_mob.atomic_clusters["C6"]={Mobject:None,"pos":side3_C6_pos,"adj":[],Bond:[]}
-        side3_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
+        side3_mob.add_atom(name="Cl2",direction=30*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
         side3_mob.add_atom(name="C4",direction=90*DEGREES,text=None,
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
@@ -751,14 +800,18 @@ class test(Scene):
                            bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side_CH3_offset)
         self.play(Create(side3_mob),run_time=0.8)
 
-        #SN2：C3 从背面进攻 C6，先把 Cl2 临时转到与进攻方向共线（30°）
-        self.play(side3_mob.rotate_atoms(atom_names=["Cl2"],center="C6",angle=-60*DEGREES,run_time=0.3))
-        #SN2：C3 的负电荷变成 C3-C6 键，C6-Cl2 键的电子留成 Cl-
+        #SN2：先由 O 上的负电荷与 C1-O1 单键恢复 C1=O，再由 C1=C3 的一根线成 C3-C6 键，C6-Cl2 的电子留成 Cl-
         side3_C3_C6_bond=side3_mob.build_bond(start="C3",end="C6",bond_type=BondType.NORMAL_BOND)
+        side3_C1_O1_single=side3_mob.bond_lookup.between("C1","O1")
+        side3_C1_O1_double=side3_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
+        side3_C1_C3_double=side3_mob.bond_lookup.between("C1","C3")
+        side3_C1_C3_single=side3_mob.build_bond(start="C1",end="C3",bond_type=BondType.NORMAL_BOND)
         side3_C6_Cl2_bond=side3_mob.bond_lookup.between("C6","Cl2")
         side3_Cl2_negative=side3_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
         step_side_alkylation=ElectronMigrationStep(
-            replace=[(side3_C3_negative,side3_C3_C6_bond),
+            replace=[(VGroup(side3_O1_negative,side3_C1_O1_single),side3_C1_O1_double),
+                     BondLinePair(source=side3_C1_C3_double,
+                                  target=VGroup(side3_C1_C3_single,side3_C3_C6_bond)),
                      (side3_C6_Cl2_bond,side3_Cl2_negative)],
         )
         self.play(side3_mob.electron_migration(steps=[step_side_alkylation],run_time=1.2))
@@ -768,7 +821,7 @@ class test(Scene):
         self.play(FadeOut(side3_Cl2_mob,side3_Cl2_negative),run_time=0.4)
         side3_mob.remove(side3_Cl2_mob,side3_Cl2_negative)
         side3_mob.charges.pop("Cl2",None)
-        self.wait(2.06)
+        self.wait(2.36)
 
         #t24（音频 4.94 s）：另一个 α-C（CH3）上也有 H 时，可发生 Favorskii 重排——分子内关成环丙酮，再开环成羧酸盐
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.3)
@@ -811,11 +864,18 @@ class test(Scene):
 
         #拔 CH3 上的 α-H：O 的负电荷变成 O-H 键，C-H 键的电子留成 C2 上的负电荷
         side4_C2_H1_bond=side4_mob.bond_lookup.between("C2","H1")
+        side4_C1_O1_double=side4_mob.bond_lookup.between("C1","O1")
+        side4_C1_C2_single=side4_mob.bond_lookup.between("C1","C2")
         side4_HO_H1_bond=side4_mob.build_bond(start="HO",end="H1",bond_type=BondType.NORMAL_BOND)
-        side4_C2_negative=side4_mob.build_charge(text="C2",pos=UR,charge_type=ChargeType.NEGATIVE_COORDINATE)
+        side4_C1_O1_single=side4_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
+        side4_C1_C2_double=side4_mob.build_bond(start="C1",end="C2",bond_type=BondType.DOUBLE_BOND)
+        side4_O1_negative=side4_mob.build_charge(text="O1",pos=UR,charge_type=ChargeType.NEGATIVE)
+        #C-H 键的电子变成 C1=C2 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
         step_side_favorskii_deprotonation=ElectronMigrationStep(
             replace=[(side4_HO_negative,side4_HO_H1_bond),
-                     (side4_C2_H1_bond,side4_C2_negative)],
+                     BondLinePair(source=VGroup(side4_C1_C2_single,side4_C2_H1_bond),
+                                  target=side4_C1_C2_double),
+                     (side4_C1_O1_double,VGroup(side4_C1_O1_single,side4_O1_negative))],
         )
         self.play(side4_mob.electron_migration(steps=[step_side_favorskii_deprotonation],run_time=0.7))
 
@@ -830,10 +890,15 @@ class test(Scene):
 
         #分子内 SN2：C2 进攻 C3，关成环丙酮，Cl- 离去
         side4_C2_C3_bond=side4_mob.build_bond(start="C2",end="C3",bond_type=BondType.NORMAL_BOND)
+        side4_C1_O1_double2=side4_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
+        side4_C1_C2_single2=side4_mob.build_bond(start="C1",end="C2",bond_type=BondType.NORMAL_BOND)
         side4_C3_Cl1_bond=side4_mob.bond_lookup.between("C3","Cl1")
         side4_Cl1_negative=side4_mob.build_charge(text="Cl1",pos=UR,charge_type=ChargeType.NEGATIVE)
+        #先由 O 上的负电荷与 C1-O1 单键恢复 C1=O，再由 C1=C2 的一根线成新的 C2-C3 键，最后 C3-Cl 变 Cl-
         step_side_favorskii_closure=ElectronMigrationStep(
-            replace=[(side4_C2_negative,side4_C2_C3_bond),
+            replace=[(VGroup(side4_O1_negative,side4_C1_O1_single),side4_C1_O1_double2),
+                     BondLinePair(source=side4_C1_C2_double,
+                                  target=VGroup(side4_C1_C2_single2,side4_C2_C3_bond)),
                      (side4_C3_Cl1_bond,side4_Cl1_negative)],
         )
         self.play(side4_mob.electron_migration(steps=[step_side_favorskii_closure],run_time=0.8))
