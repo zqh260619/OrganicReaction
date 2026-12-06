@@ -590,7 +590,7 @@ class test(Scene):
         side_C1_C3_single=side_mob.bond_lookup.between("C1","C3")
         side_HO_H1_bond=side_mob.build_bond(start="HO",end="H1",bond_type=BondType.NORMAL_BOND)
         side_C1_O1_single=side_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
-        side_C1_C3_double=side_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND)
+        side_C1_C3_double=side_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND,side=1,start_side_edge=True,end_side_edge=True)
         side_O1_negative=side_mob.build_charge(text="O1",pos=UL,charge_type=ChargeType.NEGATIVE)
         #C-H 键的电子变成 C1=C3 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
         step_side_deprotonation=ElectronMigrationStep(
@@ -644,7 +644,7 @@ class test(Scene):
         side_O2_negative=side_mob.build_charge(text="O2",pos=UR,charge_type=ChargeType.NEGATIVE)
         #先由 O 上的负电荷与 C1-O1 单键恢复 C1=O1，再由 C1=C3 的一根线成新的 C3-C4 键，最后对方羰基pi电子上氧
         step_side_attack=ElectronMigrationStep(
-            replace=[(VGroup(side_O1_negative,side_C1_O1_single),side_C1_O1_double2),
+            replace=[(VGroup(side_C1_O1_single,side_O1_negative),side_C1_O1_double2),
                      BondLinePair(source=side_C1_C3_double,
                                   target=VGroup(side_C1_C3_single2,side_C3_C4_bond)),
                      (side_C4_O2_double,VGroup(side_C4_O2_single,side_O2_negative))],
@@ -754,7 +754,7 @@ class test(Scene):
         side2_C4_O2_bond=side2_mob.bond_lookup.between("C4","O2")
         side2_O2_negative=side2_mob.build_charge(text="O2",pos=UR,charge_type=ChargeType.NEGATIVE)
         step_side_beta_elimination=ElectronMigrationStep(
-            replace=[(VGroup(side2_O1_negative,side2_C1_O1_single),side2_C1_O1_double2),
+            replace=[(VGroup(side2_C1_O1_single,side2_O1_negative),side2_C1_O1_double2),
                      BondLinePair(source=VGroup(side2_C1_C3_double,side2_C3_C4_single),
                                   target=VGroup(side2_C1_C3_single2,side2_C3_C4_double)),
                      (side2_C4_O2_bond,side2_O2_negative)],
@@ -807,7 +807,7 @@ class test(Scene):
         side3_C6_Cl2_bond=side3_mob.bond_lookup.between("C6","Cl2")
         side3_Cl2_negative=side3_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
         step_side_alkylation=ElectronMigrationStep(
-            replace=[(VGroup(side3_O1_negative,side3_C1_O1_single),side3_C1_O1_double),
+            replace=[(VGroup(side3_C1_O1_single,side3_O1_negative),side3_C1_O1_double),
                      BondLinePair(source=side3_C1_C3_double,
                                   target=VGroup(side3_C1_C3_single,side3_C3_C6_bond)),
                      (side3_C6_Cl2_bond,side3_Cl2_negative)],
@@ -894,7 +894,7 @@ class test(Scene):
         side4_Cl1_negative=side4_mob.build_charge(text="Cl1",pos=UR,charge_type=ChargeType.NEGATIVE)
         #先由 O 上的负电荷与 C1-O1 单键恢复 C1=O，再由 C1=C2 的一根线成新的 C2-C3 键，最后 C3-Cl 变 Cl-
         step_side_favorskii_closure=ElectronMigrationStep(
-            replace=[(VGroup(side4_O1_negative,side4_C1_O1_single),side4_C1_O1_double2),
+            replace=[(VGroup(side4_C1_O1_single,side4_O1_negative),side4_C1_O1_double2),
                      BondLinePair(source=side4_C1_C2_double,
                                   target=VGroup(side4_C1_C2_single2,side4_C2_C3_bond)),
                      (side4_C3_Cl1_bond,side4_Cl1_negative)],
