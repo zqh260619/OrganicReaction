@@ -520,7 +520,6 @@ class test(Scene):
         self.play(FadeIn(H3O_H_mob),FadeIn(H3O_O_mob),FadeIn(H3O_bond),FadeIn(H3O_positive),
                   ShowText(text_from=text17,text_to=text18,sound="text18.mp3"),
                   run_time=1)
-        self.wait(4.16)
 
         #负电荷变成 C-H 键；H-O 键的电子变成 O 左侧的孤对电子，正电荷同时消失
         C1_H3_bond=sulfone_mob.build_bond(start="C1",end="H3",bond_type=BondType.NORMAL_BOND)
@@ -531,7 +530,6 @@ class test(Scene):
             fadeout=[H3O_positive],
         )
         self.play(sulfone_mob.electron_migration(steps=[step_acidification],run_time=1.5))
-        self.wait(1)
 
         #剩下的水（OH_2，连同 O 上的孤对电子）退场
         self.play(FadeOut(H3O_O_mob,H3O_lone_pair),run_time=1)
