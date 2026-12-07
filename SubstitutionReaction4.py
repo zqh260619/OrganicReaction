@@ -689,8 +689,11 @@ class test(Scene):
         side2_C3_pos=np.array(side2_mob.atomic_clusters["C3"]["pos"])
         side2_C4_pos=side2_C3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side2_mob.attributes.length_global
         side2_mob.atomic_clusters["C4"]={Mobject:None,"pos":side2_C4_pos,"adj":[],Bond:[]}
-        side2_mob.add_atom(name="C5",direction=270*DEGREES,text=r"\mathrm{H_3C}",
-                           bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side_CH3_offset)
+        #右侧的甲基写成 CH3（C 在最左），标签整体右移让 C 落在锚点上
+        side2_CH3R_label=MathTex(r"\mathrm{CH_3}",font_size=side2_mob.attributes.font_size,tex_template=mytemplate)
+        side2_CH3R_offset=RIGHT*(side2_CH3R_label.width/2-side_C_char.width/2)
+        side2_mob.add_atom(name="C5",direction=270*DEGREES,text=r"\mathrm{CH_3}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C4",text_offset=side2_CH3R_offset)
         side2_mob.add_atom(name="C6",direction=30*DEGREES,text=None,
                            bond_type=BondType.NORMAL_BOND,adjacency="C4")
         side2_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
@@ -727,7 +730,7 @@ class test(Scene):
         side2_C1_O1_double=side2_mob.bond_lookup.between("C1","O1")
         side2_C1_C3_single=side2_mob.bond_lookup.between("C1","C3")
         side2_C1_O1_single=side2_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
-        side2_C1_C3_double=side2_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND)
+        side2_C1_C3_double=side2_mob.build_bond(start="C1",end="C3",bond_type=BondType.DOUBLE_BOND,side=1,start_side_edge=True,end_side_edge=True)
         side2_O1_negative=side2_mob.build_charge(text="O1",pos=UL,charge_type=ChargeType.NEGATIVE)
         #C-H 键的电子变成 C1=C3 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
         step_side_enolate=ElectronMigrationStep(
@@ -748,7 +751,7 @@ class test(Scene):
 
         #第二步：β-消除——O 上的负电荷变回 C=O，双键从 C1=C3 平移到 C3=C4，C-O 键的电子留成 OH- 的负电荷
         side2_C3_C4_single=side2_mob.bond_lookup.between("C3","C4")
-        side2_C3_C4_double=side2_mob.build_bond(start="C3",end="C4",bond_type=BondType.DOUBLE_BOND)
+        side2_C3_C4_double=side2_mob.build_bond(start="C3",end="C4",bond_type=BondType.DOUBLE_BOND,side=1,start_side_edge=True,end_side_edge=True)
         side2_C1_C3_single2=side2_mob.build_bond(start="C1",end="C3",bond_type=BondType.NORMAL_BOND)
         side2_C1_O1_double2=side2_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
         side2_C4_O2_bond=side2_mob.bond_lookup.between("C4","O2")
@@ -779,7 +782,7 @@ class test(Scene):
         side3_mob.add_atom(name="C2",direction=210*DEGREES,text=r"\mathrm{H_3C}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C1",text_offset=side_CH3_offset)
         side3_mob.add_atom(name="C3",direction=330*DEGREES,text=None,
-                           bond_type=BondType.DOUBLE_BOND,adjacency="C1")
+                           bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=1,start_side_edge=True,end_side_edge=True)
         side3_mob.add_atom(name="Cl1",direction=270*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C3")
         side3_mob.add_charge(text="O1",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -866,7 +869,7 @@ class test(Scene):
         side4_C1_C2_single=side4_mob.bond_lookup.between("C1","C2")
         side4_HO_H1_bond=side4_mob.build_bond(start="HO",end="H1",bond_type=BondType.NORMAL_BOND)
         side4_C1_O1_single=side4_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
-        side4_C1_C2_double=side4_mob.build_bond(start="C1",end="C2",bond_type=BondType.DOUBLE_BOND)
+        side4_C1_C2_double=side4_mob.build_bond(start="C1",end="C2",bond_type=BondType.DOUBLE_BOND,side=1,start_side_edge=True,end_side_edge=True)
         side4_O1_negative=side4_mob.build_charge(text="O1",pos=UR,charge_type=ChargeType.NEGATIVE)
         #C-H 键的电子变成 C1=C2 的一根线；C=O 双键的一根线变成羰基氧上的负电荷
         step_side_favorskii_deprotonation=ElectronMigrationStep(
