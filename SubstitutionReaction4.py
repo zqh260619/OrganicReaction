@@ -791,7 +791,7 @@ class test(Scene):
         side3_C3_pos=np.array(side3_mob.atomic_clusters["C3"]["pos"])
         side3_C6_pos=side3_C3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side3_mob.attributes.length_global
         side3_mob.atomic_clusters["C6"]={Mobject:None,"pos":side3_C6_pos,"adj":[],Bond:[]}
-        side3_mob.add_atom(name="Cl2",direction=30*DEGREES,text=r"\mathrm{Cl}",
+        side3_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
         side3_mob.add_atom(name="C4",direction=90*DEGREES,text=None,
                            bond_type=BondType.NORMAL_BOND,adjacency="C6")
