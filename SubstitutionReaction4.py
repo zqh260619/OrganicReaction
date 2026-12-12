@@ -961,8 +961,8 @@ class test(Scene):
                               atom1="C3",atom2="H2")
         side4_O2_carboxylate=side4_mob.build_charge(text="O2",pos=DR,charge_type=ChargeType.NEGATIVE)
         step_side_proton_transfer=ElectronMigrationStep(
-            replace=[(side4_O2_H2_bond,side4_C3_H2_bond),
-                     (side4_mob.charges["C3"],side4_O2_carboxylate)],
+            replace=[(side4_mob.charges["C3"],side4_C3_H2_bond),
+                     (side4_O2_H2_bond,side4_O2_carboxylate)],
         )
         self.play(side4_H2_mob.animate.shift(side4_H2_target-side4_H2_current),
                   side4_mob.electron_migration(steps=[step_side_proton_transfer],run_time=0.45),
@@ -989,7 +989,7 @@ class test(Scene):
         side5_mob.add_atom(name="Cl1",direction=270*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C2")
         self.play(Create(side5_mob),run_time=0.6)
-        self.wait(4.58)
+        self.wait(1.58)
 
         #t27（音频 6.31 s）：酯会被氢氧根水解——HO- 进攻酯羰基，EtO- 离去，再脱质子得羧酸盐
         side5_C1_pos=np.array(side5_mob.atomic_clusters["C1"]["pos"])
@@ -998,26 +998,37 @@ class test(Scene):
         side5_HO_O_mob=AtomicCluster(text=r"\mathrm{O}",pos=side5_HO_O_pos,attributes=side5_mob.attributes)
         side5_HO_H_mob=AtomicCluster(text=r"\mathrm{H}",pos=side5_HO_H_pos,attributes=side5_mob.attributes)
         side5_mob.register_atom(name="HO",mobject=side5_HO_O_mob)
-        side5_mob.register_atom(name="H3",mobject=side5_HO_H_mob)
-        side5_HO_H_bond=side5_mob.build_bond(start="HO",end="H3",bond_type=BondType.NORMAL_BOND)
+        side5_mob.register_atom(name="H3",mobject=side5_HO_H_mob,adjacency="HO",bond_type=BondType.NORMAL_BOND)
+        side5_HO_H_bond=side5_mob.bond_lookup.between("HO","H3")
         side5_mob.add_charge(text="HO",pos=DR,charge_type=ChargeType.NEGATIVE)
         side5_HO_negative=side5_mob.charges["HO"]
         self.add(side5_HO_O_mob,side5_HO_H_mob,side5_HO_H_bond,side5_HO_negative)
         self.play(FadeIn(side5_HO_O_mob),FadeIn(side5_HO_H_mob),FadeIn(side5_HO_H_bond),FadeIn(side5_HO_negative),run_time=0.4)
 
-        #加成-消除：O 的负电荷变成 O-C1 键，C1-OEt 键的电子留成 EtO-
-        side5_O_C1_bond=side5_mob.build_bond(start="HO",end="C1",bond_type=BondType.NORMAL_BOND)
+        #加成：HO- 的负电荷变成 O-C1 键，C1=O1 的一根线变成 O1 上的负电荷（四面体中间体）
+        side5_O_C1_bond=side5_mob.build_bond(start="C1",end="HO",bond_type=BondType.NORMAL_BOND)
+        side5_C1_O1_double=side5_mob.bond_lookup.between("C1","O1")
+        side5_C1_O1_single=side5_mob.build_bond(start="C1",end="O1",bond_type=BondType.NORMAL_BOND)
+        side5_O1_negative=side5_mob.build_charge(text="O1",pos=UR,charge_type=ChargeType.NEGATIVE)
+        step_side_addition=ElectronMigrationStep(
+            replace=[(side5_HO_negative,side5_O_C1_bond),
+                     (side5_C1_O1_double,VGroup(side5_C1_O1_single,side5_O1_negative))],
+        )
+        self.play(side5_mob.electron_migration(steps=[step_side_addition],run_time=0.55))
+
+        #消除：O1 的负电荷与 C1-O1 单键恢复 C1=O1，C1-OEt 键的电子留成 EtO-
+        side5_C1_O1_double2=side5_mob.build_bond(start="C1",end="O1",bond_type=BondType.DOUBLE_BOND)
         side5_C1_O2_bond=side5_mob.bond_lookup.between("C1","O2")
         side5_EtO_negative=side5_mob.build_charge(text="O2",pos=UR,charge_type=ChargeType.NEGATIVE)
-        step_side_hydrolysis=ElectronMigrationStep(
-            replace=[(side5_HO_negative,side5_O_C1_bond),
+        step_side_elimination=ElectronMigrationStep(
+            replace=[(VGroup(side5_C1_O1_single,side5_O1_negative),side5_C1_O1_double2),
                      (side5_C1_O2_bond,side5_EtO_negative)],
         )
-        self.play(side5_mob.electron_migration(steps=[step_side_hydrolysis],run_time=0.8))
+        self.play(side5_mob.electron_migration(steps=[step_side_elimination],run_time=0.55))
 
         #EtO- 漂走
         side5_EtO_mob=side5_mob.atomic_clusters["O2"][Mobject]
-        side5_EtO_shift=DOWN*0.7+LEFT*0.9
+        side5_EtO_shift=DOWN*1.0+LEFT*1.6
         self.play(side5_EtO_mob.animate.shift(side5_EtO_shift),
                   side5_EtO_negative.animate.shift(side5_EtO_shift),run_time=0.4)
         side5_mob.atomic_clusters["O2"]["pos"]=np.array(side5_mob.atomic_clusters["O2"]["pos"])+side5_EtO_shift
@@ -1025,16 +1036,25 @@ class test(Scene):
         #水解后的羧基碳仍是 sp2，把新上来的 OH 转到 210°，使三个键恢复 120°
         self.play(side5_mob.rotate_atoms(atom_names=["HO","H3"],center="C1",angle=-60*DEGREES,run_time=0.3))
 
-        #羧酸脱质子：O-H 键和 H 一起变成 O 上的负电荷
+        #羧酸脱质子：O-H 键和 H 一起转到 EtO- 上——EtO- 接走质子变成 EtOH，羧基 O 带负电荷
+        side5_EtO_pos=np.array(side5_mob.atomic_clusters["O2"]["pos"])
+        side5_H3_target=side5_EtO_pos+RIGHT*side5_mob.attributes.length_global
+        side5_H3_current=np.array(side5_mob.atomic_clusters["H3"]["pos"])
+        side5_EtO_H_bond=Bond(bond_type=BondType.NORMAL_BOND,
+                              start=side5_EtO_pos,end=side5_H3_target,
+                              start_edge=True,end_edge=True,
+                              attributes=side5_mob.attributes,
+                              atom1="O2",atom2="H3")
         side5_O_negative=side5_mob.build_charge(text="HO",pos=DR,charge_type=ChargeType.NEGATIVE)
         step_side_acid_deprotonation=ElectronMigrationStep(
-            replace=[(VGroup(side5_HO_H_bond,side5_HO_H_mob),side5_O_negative)],
+            replace=[(side5_EtO_negative,side5_EtO_H_bond),
+                     (side5_HO_H_bond,side5_O_negative)],
         )
-        self.play(side5_mob.electron_migration(steps=[step_side_acid_deprotonation],run_time=0.7))
-        self.remove(side5_HO_H_mob)
-        side5_mob.remove(side5_HO_H_mob)
-        side5_mob.atomic_clusters.pop("H3",None)
-        self.wait(3.71)
+        self.play(side5_HO_H_mob.animate.shift(side5_H3_target-side5_H3_current),
+                  side5_mob.electron_migration(steps=[step_side_acid_deprotonation],run_time=0.7),
+                  run_time=0.7)
+        side5_mob.atomic_clusters["H3"]["pos"]=side5_H3_target
+        self.wait(3.41)
 
         #t28（音频 3.86 s）：芳烃缺电子不足或卤代酯过量时——画出两分子 α-氯代乙酸乙酯，左边已经成了碳负离子
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
