@@ -1026,9 +1026,15 @@ class test(Scene):
         )
         self.play(side5_mob.electron_migration(steps=[step_side_elimination],run_time=0.55))
 
-        #EtO- 漂走
+        #EtO- 先移到 H（OH 旋转后所在位置）的左侧，给质子转移摆好位置
         side5_EtO_mob=side5_mob.atomic_clusters["O2"][Mobject]
-        side5_EtO_shift=DOWN*1.0+LEFT*1.6
+        side5_C1_pos=np.array(side5_mob.atomic_clusters["C1"]["pos"])
+        side5_H3_vec=np.array(side5_mob.atomic_clusters["H3"]["pos"])-side5_C1_pos
+        side5_H3_final=side5_C1_pos+np.array([side5_H3_vec[0]*np.cos(-60*DEGREES)-side5_H3_vec[1]*np.sin(-60*DEGREES),
+                                              side5_H3_vec[0]*np.sin(-60*DEGREES)+side5_H3_vec[1]*np.cos(-60*DEGREES),
+                                              0])
+        side5_EtO_target=side5_H3_final+LEFT*side5_mob.attributes.length_global
+        side5_EtO_shift=side5_EtO_target-np.array(side5_mob.atomic_clusters["O2"]["pos"])
         self.play(side5_EtO_mob.animate.shift(side5_EtO_shift),
                   side5_EtO_negative.animate.shift(side5_EtO_shift),run_time=0.4)
         side5_mob.atomic_clusters["O2"]["pos"]=np.array(side5_mob.atomic_clusters["O2"]["pos"])+side5_EtO_shift
@@ -1036,7 +1042,7 @@ class test(Scene):
         #水解后的羧基碳仍是 sp2，把新上来的 OH 转到 210°，使三个键恢复 120°
         self.play(side5_mob.rotate_atoms(atom_names=["HO","H3"],center="C1",angle=-60*DEGREES,run_time=0.3))
 
-        #羧酸脱质子：O-H 键和 H 一起转到 EtO- 上——EtO- 接走质子变成 EtOH，羧基 O 带负电荷
+        #羧酸脱质子：EtO- 的负电荷变成 EtO-H 键，O-H 键变成羧基 O 上的负电荷（得到 EtOH 和羧酸盐）
         side5_EtO_pos=np.array(side5_mob.atomic_clusters["O2"]["pos"])
         side5_H3_target=side5_EtO_pos+RIGHT*side5_mob.attributes.length_global
         side5_H3_current=np.array(side5_mob.atomic_clusters["H3"]["pos"])
