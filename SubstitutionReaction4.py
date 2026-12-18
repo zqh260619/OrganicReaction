@@ -882,9 +882,19 @@ class test(Scene):
         side4_mob.remove(side4_HO_mob,side4_H1_mob,side4_HO_H1_bond)
 
         #水消失的同时把 C1=C2 与右侧的 C3 各转 30°，为分子内进攻摆好位置
+        #夹角由 120° 收拢到 60° 的过程中，C1=C2 双键短线两端随夹角逐渐缩进（各 0.08→0.2），收拢前保持默认长度
+        def side4_trim_short_line(mob):
+            side4_vec12=np.array(side4_mob.atomic_clusters["C2"]["pos"])-np.array(side4_mob.atomic_clusters["C1"]["pos"])
+            side4_vec13=np.array(side4_mob.atomic_clusters["C3"]["pos"])-np.array(side4_mob.atomic_clusters["C1"]["pos"])
+            side4_angle=np.degrees(np.arccos(np.dot(side4_vec12,side4_vec13)/(np.linalg.norm(side4_vec12)*np.linalg.norm(side4_vec13))))
+            side4_extra=max(0,min(1,(120-side4_angle)/60))*(0.2-0.08)*side4_mob.attributes.length_global
+            side4_dir=side4_vec12/np.linalg.norm(side4_vec12)
+            side4_short_line=side4_C1_C2_double.submobjects[0].submobjects[1]
+            side4_short_line.put_start_and_end_on(side4_short_line.get_start()+side4_dir*side4_extra,side4_short_line.get_end()-side4_dir*side4_extra)
         self.play(FadeOut(side4_H2O_mob),
                   side4_mob.rotate_atoms(atom_names=["C2"],center="C1",angle=30*DEGREES,run_time=0.2),
                   side4_mob.rotate_atoms(atom_names=["C3","Cl1"],center="C1",angle=-30*DEGREES,run_time=0.2),
+                  UpdateFromFunc(side4_C1_C2_double,side4_trim_short_line),
                   run_time=0.2)
         side4_mob.remove(side4_H2O_mob)
 
@@ -947,28 +957,65 @@ class test(Scene):
         )
         self.play(side4_mob.electron_migration(steps=[step_side_favorskii_open],run_time=0.5))
 
-        #开环后 C3 绕 C2 转 -60°，把 C1-C2-C3 的 60° 键角张成 120°
-        self.play(side4_mob.rotate_atoms(atom_names=["C3"],center="C2",angle=-60*DEGREES,run_time=0.2))
+        #开环后 C3 绕 C2 转 -60°，把 C1-C2-C3 的 60° 键角张成 120°；同时溶剂水分子从下方出现
+        #水分子：H3 在 C=O 正下方（正好是 C3-H3 键的落点），O3 在 H3 的右下 30°（正好在羧基 H2 正下方），H4 在 O3 的右上 30°
+        side4_O3_pos=side4_H2_pos+DOWN*side4_mob.attributes.length_global
+        side4_H3_pos=side4_O3_pos+np.array([np.cos(150*DEGREES),np.sin(150*DEGREES),0])*side4_mob.attributes.length_global
+        side4_H4_pos=side4_O3_pos+np.array([np.cos(30*DEGREES),np.sin(30*DEGREES),0])*side4_mob.attributes.length_global
+        side4_O3_mob=AtomicCluster(text=r"\mathrm{O}",pos=side4_O3_pos,attributes=side4_mob.attributes)
+        side4_H3_mob=AtomicCluster(text=r"\mathrm{H}",pos=side4_H3_pos,attributes=side4_mob.attributes)
+        side4_H4_mob=AtomicCluster(text=r"\mathrm{H}",pos=side4_H4_pos,attributes=side4_mob.attributes)
+        side4_mob.register_atom(name="O3",mobject=side4_O3_mob)
+        side4_mob.register_atom(name="H3",mobject=side4_H3_mob,adjacency="O3",bond_type=BondType.NORMAL_BOND)
+        side4_mob.register_atom(name="H4",mobject=side4_H4_mob,adjacency="O3",bond_type=BondType.NORMAL_BOND)
+        side4_O3_H3_bond=side4_mob.bond_lookup.between("O3","H3")
+        side4_O3_H4_bond=side4_mob.bond_lookup.between("O3","H4")
+        self.add(side4_O3_mob,side4_H3_mob,side4_H4_mob,side4_O3_H3_bond,side4_O3_H4_bond)
+        self.play(FadeIn(side4_O3_mob),FadeIn(side4_H3_mob),FadeIn(side4_H4_mob),
+                  FadeIn(side4_O3_H3_bond),FadeIn(side4_O3_H4_bond),
+                  side4_mob.rotate_atoms(atom_names=["C3"],center="C2",angle=-60*DEGREES,run_time=0.2),
+                  run_time=0.2)
 
-        #质子转移：O2-H2 的电子变成 C3-H2 键，H2 移到 C3 的 330°；O2 带负电荷，得到丙酸盐
+        #分子间质子转移1：溶剂水给 C3 质子——C3 的负电荷变成 C3-H3 键，O3-H3 键的电子留成 O3 上的负电荷
         side4_C3_pos=np.array(side4_mob.atomic_clusters["C3"]["pos"])
-        side4_H2_target=side4_C3_pos+np.array([np.cos(330*DEGREES),np.sin(330*DEGREES),0])*side4_mob.attributes.length_global
-        side4_H2_current=np.array(side4_mob.atomic_clusters["H2"]["pos"])
-        side4_C3_H2_bond=Bond(bond_type=BondType.NORMAL_BOND,
-                              start=side4_C3_pos,end=side4_H2_target,
+        side4_C3_H3_target=side4_C3_pos+np.array([np.cos(330*DEGREES),np.sin(330*DEGREES),0])*side4_mob.attributes.length_global
+        side4_H3_current=np.array(side4_mob.atomic_clusters["H3"]["pos"])
+        side4_C3_H3_bond=Bond(bond_type=BondType.NORMAL_BOND,
+                              start=side4_C3_pos,end=side4_C3_H3_target,
                               start_edge=False,end_edge=True,
                               attributes=side4_mob.attributes,
-                              atom1="C3",atom2="H2")
+                              atom1="C3",atom2="H3")
+        side4_O3_negative=side4_mob.build_charge(text="O3",pos=UL,charge_type=ChargeType.NEGATIVE)
+        step_side_favorskii_c3_protonation=ElectronMigrationStep(
+            replace=[(side4_mob.charges["C3"],side4_C3_H3_bond),
+                     (side4_O3_H3_bond,side4_O3_negative)],
+        )
+        self.play(side4_H3_mob.animate.shift(side4_C3_H3_target-side4_H3_current),
+                  side4_mob.electron_migration(steps=[step_side_favorskii_c3_protonation],run_time=0.3),
+                  run_time=0.3)
+        side4_mob.atomic_clusters["H3"]["pos"]=side4_C3_H3_target
+
+        #中间生成的 OH- 先绕 O3 顺时针转 60°：H4 从 O3 的右上 30° 转到右下 30°，再去拔羧基上的 H
+        self.play(side4_mob.rotate_atoms(atom_names=["H4"],center="O3",angle=-60*DEGREES,run_time=0.2),run_time=0.2)
+
+        #分子间质子转移2：转位后的 OH- 夺走羧酸 O2-H2 的质子——O3 的负电荷变成 O3-H2 键，O2-H2 键的电子留成羧基 O2 上的负电荷
+        side4_O3_H2_target=side4_O3_pos+UP*side4_mob.attributes.length_global
+        side4_H2_current=np.array(side4_mob.atomic_clusters["H2"]["pos"])
+        side4_O3_H2_bond=Bond(bond_type=BondType.NORMAL_BOND,
+                              start=side4_O3_pos,end=side4_O3_H2_target,
+                              start_edge=True,end_edge=True,
+                              attributes=side4_mob.attributes,
+                              atom1="O3",atom2="H2")
         side4_O2_carboxylate=side4_mob.build_charge(text="O2",pos=DR,charge_type=ChargeType.NEGATIVE)
-        step_side_proton_transfer=ElectronMigrationStep(
-            replace=[(side4_mob.charges["C3"],side4_C3_H2_bond),
+        step_side_favorskii_acid_deprotonation=ElectronMigrationStep(
+            replace=[(side4_mob.charges["O3"],side4_O3_H2_bond),
                      (side4_O2_H2_bond,side4_O2_carboxylate)],
         )
-        self.play(side4_H2_mob.animate.shift(side4_H2_target-side4_H2_current),
-                  side4_mob.electron_migration(steps=[step_side_proton_transfer],run_time=0.45),
-                  run_time=0.45)
-        side4_mob.atomic_clusters["H2"]["pos"]=side4_H2_target
-        self.wait(0.54)
+        self.play(side4_H2_mob.animate.shift(side4_O3_H2_target-side4_H2_current),
+                  side4_mob.electron_migration(steps=[step_side_favorskii_acid_deprotonation],run_time=0.3),
+                  run_time=0.3)
+        side4_mob.atomic_clusters["H2"]["pos"]=side4_O3_H2_target
+        self.wait(0.19)
 
         #t25（音频 3.38 s）：这些副反应都会与 VNS 争夺底物（画面收回到标题）
         self.play(FadeOut(side4_mob),run_time=0.5)
