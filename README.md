@@ -1,4 +1,5 @@
 # OrganicReaction
-An organic chemistry animation library and some animations based on Manim
+**所有相关视频完成后会发布在B站账号[zqh_640](https://space.bilibili.com/3493118806591511)下**
 
-**视频发在B站账号[zqh_640](https://space.bilibili.com/3493118806591511)下**
+## **注意**
+ - 每个作品文件的代码版本只保证能在视频发布前的最新的提交中可以运行，之后的提交不保证能成功渲染视频。
