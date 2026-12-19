@@ -539,9 +539,27 @@ class test(Scene):
 
         #-----------------------Side Reactions-----------------------
 
+        #descriptions
+        text19=Description(text=r"\text{不过}\mathrm{-COR}\text{和}\mathrm{-COOR}\text{的副反应竞争较强，通常不是}\mathrm{VNS}\text{的首选}")
+        text20=Description(text=r"\text{以}\mathrm{-COR}\text{为例，烯醇负离子会进攻另一分子}\mathrm{\alpha-}\text{氯代酮的羰基}")
+        text21=Description(text=r"\text{加合物可以关环成环氧酮，也就是}\mathrm{Darzens}\text{反应}")
+        text22=Description(text=r"\text{也可以脱水，生成}\mathrm{\alpha,\beta-}\text{不饱和酮}")
+        text23=Description(text=r"\text{烯醇负离子还可能进攻}\mathrm{C-Cl}\text{键，发生}\mathrm{S_N2}\text{烷基化}")
+        text24=Description(text=r"\text{另一个}\mathrm{\alpha-C}\text{上也有}\mathrm{H}\text{时，甚至可能发生}\mathrm{Favorskii}\text{重排}")
+        text25=Description(text=r"\text{这些副反应都会与}\mathrm{VNS}\text{争夺底物}")
+        text26=Description(text=r"\mathrm{-COOR}\text{不是不能做}\mathrm{VNS}\text{，只是窗口比常用基团窄一些}")
+        text27=Description(text=r"\text{而且酯会被氢氧根水解，所以实际要换成}\mathrm{t-BuOK}\text{这类非亲核性强碱}")
+        text28=Description(text=r"\text{芳烃缺电子不足或卤代酯相对过量时}")
+        text29=Description(text=r"\text{碳负离子会更多地去进攻另一分子酯的羰基}")
+        text30=Description(text=r"\text{这时可能发生}\mathrm{Claisen}\text{缩合，生成}\mathrm{\beta-}\text{酮酸酯}")
+        text31=Description(text=r"\text{也可能走}\mathrm{Darzens}\text{途径，关环得到环氧酸酯}")
+        text32=Description(text=r"\text{所以}\mathrm{SO_2R}\text{、}\mathrm{CN}\text{、}\mathrm{PO(OR)_2}\text{这些基团更干净，更适合}\mathrm{VNS}")
+
         #副反应（1）：羰基类——烯醇负离子进攻另一分子α-氯代酮的羰基，加合物再关环成环氧酮
         #t19（音频 5.45 s）：标题保留、其余对象淡出，画出氯代丙酮
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=1.5)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text19,sound="text19.mp3"),
+                  run_time=1.5)
         self.wait(0.2)
 
         #氯代丙酮：羰基碳在左、O 向上、H3C 左下；α 碳右下，H 朝右上、H 朝左下、Cl 朝下
@@ -599,7 +617,8 @@ class test(Scene):
                                   target=side_C1_C3_double),
                      (side_C1_O1_double,VGroup(side_C1_O1_single,side_O1_negative))],
         )
-        self.play(side_mob.electron_migration(steps=[step_side_deprotonation],run_time=1.0))
+        self.play(side_mob.electron_migration(steps=[step_side_deprotonation],run_time=1.0),
+                  ShowText(text_from=text19,text_to=text20,sound="text20.mp3"))
 
         #水离开，留下碳负离子
         side_H1_mob=side_mob.atomic_clusters["H1"][Mobject]
@@ -654,7 +673,9 @@ class test(Scene):
 
         #t21（音频 4.25 s）：醇盐进攻第二分子的 CH2Cl——两个 Cl 都在羟基邻位，但伯碳的 Cl 更容易被挤走
         #关环前把醇盐 O 绕 C4 转 -60°（150°→90°）：与 C6 成 60° 好关环，同时正对 C6 的背面（Cl 在 330°）
-        self.play(side_mob.rotate_atoms(atom_names=["O2"],center="C4",angle=-60*DEGREES,run_time=0.4))
+        self.play(side_mob.rotate_atoms(atom_names=["O2"],center="C4",angle=-60*DEGREES,run_time=0.4),
+                  ShowText(text_from=text20,text_to=text21,sound="text21.mp3"),
+                  run_time=0.4)
         side_C6_Cl2_bond=side_mob.bond_lookup.between("C6","Cl2")
         side_O2_C6_bond=side_mob.build_bond(start="O2",end="C6",bond_type=BondType.NORMAL_BOND)
         side_Cl2_negative=side_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -672,7 +693,9 @@ class test(Scene):
         self.wait(2.05)
 
         #t22（音频 3.62 s）：加合物脱水成 α,β-不饱和酮（E1cb：碱拔 α-H → 烯醇负离子 → 排 OH⁻）
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text22,sound="text22.mp3"),
+                  run_time=0.4)
 
         #加合物：C1(=O1)-C3(H2)(Cl1)，C3-C4 成键；C4 上带 OH、CH3 和 CH2Cl
         side2_mob=StructuralFormula(name="C1",pos=np.array([-0.85,0.2,0]),text=None)
@@ -773,7 +796,9 @@ class test(Scene):
         self.wait(0.42)
 
         #t23（音频 5.16 s）：碳负离子也可能进攻 C-Cl 键，发生 SN2 烷基化，生成 1,4-二羰基化合物
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text23,sound="text23.mp3"),
+                  run_time=0.4)
 
         #左边是氯代丙酮的烯醇负离子：羰基氧带负电荷、C1=C3 是双键（α 碳上的氢已经拔掉）
         side3_mob=StructuralFormula(name="C1",pos=np.array([-0.85,0.2,0]),text=None)
@@ -825,7 +850,9 @@ class test(Scene):
         self.wait(2.36)
 
         #t24（音频 4.94 s）：另一个 α-C（CH3）上也有 H 时，可发生 Favorskii 重排——分子内关成环丙酮，再开环成羧酸盐
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.3)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text24,sound="text24.mp3"),
+                  run_time=0.3)
 
         #氯代丙酮：羰基碳 C1、O 向上；CH3 的碳 C2 在左下（带一个显式 H1），CH2Cl 的碳 C3 在右下（只画一个 Cl1，在右上 30°）
         side4_mob=StructuralFormula(name="C1",pos=np.array([-0.3,0.2,0]),text=None)
@@ -1018,7 +1045,9 @@ class test(Scene):
         self.wait(0.19)
 
         #t25（音频 3.38 s）：这些副反应都会与 VNS 争夺底物（画面收回到标题）
-        self.play(FadeOut(side4_mob),run_time=0.5)
+        self.play(FadeOut(side4_mob),
+                  ShowText(text_from=text24,text_to=text25,sound="text25.mp3"),
+                  run_time=0.5)
         self.wait(2.88)
 
         #t26（音频 5.18 s）：酯基不是不能做 VNS，只是窗口更窄——画出 α-氯代乙酸乙酯
@@ -1035,8 +1064,10 @@ class test(Scene):
                            bond_type=BondType.NORMAL_BOND,adjacency="C1")
         side5_mob.add_atom(name="Cl1",direction=270*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C2")
-        self.play(Create(side5_mob),run_time=0.6)
-        self.wait(1.58)
+        self.play(Create(side5_mob),
+                  ShowText(text_from=text25,text_to=text26,sound="text26.mp3"),
+                  run_time=0.6)
+        self.wait(4.58)
 
         #t27（音频 6.31 s）：酯会被氢氧根水解——HO- 进攻酯羰基，EtO- 离去，再脱质子得羧酸盐
         side5_C1_pos=np.array(side5_mob.atomic_clusters["C1"]["pos"])
@@ -1050,7 +1081,9 @@ class test(Scene):
         side5_mob.add_charge(text="HO",pos=DR,charge_type=ChargeType.NEGATIVE)
         side5_HO_negative=side5_mob.charges["HO"]
         self.add(side5_HO_O_mob,side5_HO_H_mob,side5_HO_H_bond,side5_HO_negative)
-        self.play(FadeIn(side5_HO_O_mob),FadeIn(side5_HO_H_mob),FadeIn(side5_HO_H_bond),FadeIn(side5_HO_negative),run_time=0.4)
+        self.play(FadeIn(side5_HO_O_mob),FadeIn(side5_HO_H_mob),FadeIn(side5_HO_H_bond),FadeIn(side5_HO_negative),
+                  ShowText(text_from=text26,text_to=text27,sound="text27.mp3"),
+                  run_time=0.4)
 
         #加成：HO- 的负电荷变成 O-C1 键，C1=O1 的一根线变成 O1 上的负电荷（四面体中间体）
         side5_O_C1_bond=side5_mob.build_bond(start="C1",end="HO",bond_type=BondType.NORMAL_BOND)
@@ -1110,7 +1143,9 @@ class test(Scene):
         self.wait(3.41)
 
         #t28（音频 3.86 s）：芳烃缺电子不足或卤代酯过量时——画出两分子 α-氯代乙酸乙酯，左边已经成了碳负离子
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text28,sound="text28.mp3"),
+                  run_time=0.4)
 
         #左边分子：酯羰基碳 C1、O1 向上、EtO 左下、α 碳 C2 右下（带 Cl1），C2 上带负电荷
         side6_mob=StructuralFormula(name="C1",pos=np.array([-1.2,0.6,0]),text=None)
@@ -1148,13 +1183,16 @@ class test(Scene):
             replace=[(side6_C2_negative,side6_C2_C4_bond),
                      (side6_C4_O3_double,VGroup(side6_C4_O3_single,side6_O3_negative))],
         )
-        self.play(side6_mob.electron_migration(steps=[step_side_ester_attack],run_time=1.2))
+        self.play(side6_mob.electron_migration(steps=[step_side_ester_attack],run_time=1.2),
+                  ShowText(text_from=text28,text_to=text29,sound="text29.mp3"))
         self.wait(2.93)
 
         #t30（音频 4.25 s）：Claisen 缩合——醇盐的 O- 变回 C=O，EtO- 带着电子离去，得 β-酮酸酯
         #缩合后 C4 变回 sp2，先把 O3 与 CH2Cl 转到 120° 的位置，并让 O 上的负电荷跟着 O3 一起动
         self.play(side6_mob.rotate_atoms(atom_names=["O3"],center="C4",angle=-60*DEGREES,run_time=0.35),
-                  side6_mob.rotate_atoms(atom_names=["C5","Cl2"],center="C4",angle=-60*DEGREES,run_time=0.35))
+                  side6_mob.rotate_atoms(atom_names=["C5","Cl2"],center="C4",angle=-60*DEGREES,run_time=0.35),
+                  ShowText(text_from=text29,text_to=text30,sound="text30.mp3"),
+                  run_time=0.35)
         side6_C4_O3_double2=side6_mob.build_bond(start="C4",end="O3",bond_type=BondType.DOUBLE_BOND)
         side6_C4_O4_bond=side6_mob.bond_lookup.between("C4","O4")
         side6_EtO_negative=side6_mob.build_charge(text="O4",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -1173,7 +1211,9 @@ class test(Scene):
         self.wait(2.5)
 
         #t31（音频 3.94 s）：也可能走 Darzens 途径——同一加合物的醇盐进攻 CH2Cl，关环得到环氧酸酯
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.4)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text31,sound="text31.mp3"),
+                  run_time=0.4)
 
         #重建加合物（与 t29 结束时相同）：两分子酯以 C2-C4 相连，C4 上是 O3⁻、OEt 和 CH2Cl
         side7_mob=StructuralFormula(name="C1",pos=np.array([-1.2,0.6,0]),text=None)
@@ -1221,7 +1261,9 @@ class test(Scene):
         self.wait(1.54)
 
         #t32（音频 6.84 s）：结论——磺酰基、氰基、膦酸酯这些吸电子基更干净，更适合 VNS
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.5)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
+                  ShowText(text_to=text32,sound="text32.mp3"),
+                  run_time=0.5)
         #三种试剂画成结构式：Cl-CH2-SO2-Ph、Cl-CH2-C≡N、Cl-CH2-P(=O)(OEt)2
         side8_one=StructuralFormula(name="C1",pos=ORIGIN,text=None)
         side8_one.add_atom(name="Cl1",direction=210*DEGREES,text=r"\mathrm{Cl}",
