@@ -889,7 +889,7 @@ class test(Scene):
             side4_angle=np.degrees(np.arccos(np.dot(side4_vec12,side4_vec13)/(np.linalg.norm(side4_vec12)*np.linalg.norm(side4_vec13))))
             side4_extra=max(0,min(1,(120-side4_angle)/60))*(0.2-0.08)*side4_mob.attributes.length_global
             side4_dir=side4_vec12/np.linalg.norm(side4_vec12)
-            side4_short_line=side4_C1_C2_double.submobjects[0].submobjects[1]
+            side4_short_line=mob.submobjects[0].submobjects[1]
             side4_short_line.put_start_and_end_on(side4_short_line.get_start()+side4_dir*side4_extra,side4_short_line.get_end()-side4_dir*side4_extra)
         self.play(FadeOut(side4_H2O_mob),
                   side4_mob.rotate_atoms(atom_names=["C2"],center="C1",angle=30*DEGREES,run_time=0.2),
@@ -1197,12 +1197,13 @@ class test(Scene):
         side7_mob.add_atom(name="Cl2",direction=330*DEGREES,text=r"\mathrm{Cl}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C5")
         side7_mob.add_bond(start="C2",end="C4",bond_type=BondType.NORMAL_BOND)
-        side7_mob.add_charge(text="O3",pos=UL,charge_type=ChargeType.NEGATIVE)
+        side7_mob.add_charge(text="O3",pos=UR,charge_type=ChargeType.NEGATIVE)
         side7_O3_negative=side7_mob.charges["O3"]
         self.play(Create(side7_mob),run_time=0.6)
 
-        #关环前把 CH2Cl 转到与 O3 成 60° 的位置（三元环键角），再迁移电子
-        self.play(side7_mob.rotate_atoms(atom_names=["C5","Cl2"],center="C4",angle=60*DEGREES,run_time=0.3))
+        #关环前把 O3 绕 C4 顺时针转 60°（150°→90°，负电荷跟着 O 一起转），与 C5 成 60°（三元环键角），再迁移电子
+        #转位后 C4 上的 O3(90°)、C5(30°)、C2(210°)、O4(270°) 两两相对（O3–C4–O4 竖线、C5–C4–C2 斜线），呈 X 形
+        self.play(side7_mob.rotate_atoms(atom_names=["O3"],center="C4",angle=-60*DEGREES,run_time=0.3))
         side7_O3_C5_bond=side7_mob.build_bond(start="O3",end="C5",bond_type=BondType.NORMAL_BOND)
         side7_C5_Cl2_bond=side7_mob.bond_lookup.between("C5","Cl2")
         side7_Cl2_negative=side7_mob.build_charge(text="Cl2",pos=UR,charge_type=ChargeType.NEGATIVE)
@@ -1221,9 +1222,43 @@ class test(Scene):
 
         #t32（音频 6.84 s）：结论——磺酰基、氰基、膦酸酯这些吸电子基更干净，更适合 VNS
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],run_time=0.5)
-        side8_one=MathTex(r"\mathrm{ClCH_2SO_2Ph}",font_size=40,tex_template=mytemplate)
-        side8_two=MathTex(r"\mathrm{ClCH_2CN}",font_size=40,tex_template=mytemplate)
-        side8_three=MathTex(r"\mathrm{ClCH_2P(O)(OEt)_2}",font_size=40,tex_template=mytemplate)
+        #三种试剂画成结构式：Cl-CH2-SO2-Ph、Cl-CH2-C≡N、Cl-CH2-P(=O)(OEt)2
+        side8_one=StructuralFormula(name="C1",pos=ORIGIN,text=None)
+        side8_one.add_atom(name="Cl1",direction=210*DEGREES,text=r"\mathrm{Cl}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side8_one.add_atom(name="S1",direction=330*DEGREES,text=r"\mathrm{S}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side8_one.add_atom(name="O1",direction=60*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="S1",side=0)
+        side8_one.add_atom(name="O2",direction=240*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="S1",side=0)
+        #Ph 是较宽的原子团符号，标签沿键方向外移，避免键与文字重合
+        side8_one.add_atom(name="Ph1",direction=330*DEGREES,text=r"\mathrm{Ph}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="S1",
+                           text_offset=0.15*np.array([np.cos(330*DEGREES),np.sin(330*DEGREES),0]))
+        #氰基：C1-C2≡N 共线（sp 碳 180°），C1 处 Cl 与 C2 成 120°
+        side8_two=StructuralFormula(name="C1",pos=ORIGIN,text=None)
+        side8_two.add_atom(name="Cl1",direction=210*DEGREES,text=r"\mathrm{Cl}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side8_two.add_atom(name="C2",direction=330*DEGREES,text=None,
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side8_two.add_atom(name="N1",direction=330*DEGREES,text=r"\mathrm{N}",
+                           bond_type=BondType.TRIPLE_BOND,adjacency="C2")
+        #膦酸酯：P 的四个键按 120°/60°/60°/120° 排布（O=P 向上），两个 OEt 标签让 O 落在锚点上
+        side8_three=StructuralFormula(name="P1",pos=ORIGIN,text=r"\mathrm{P}")
+        side8_OEt_label=MathTex(r"\mathrm{OEt}",font_size=side8_three.attributes.font_size,tex_template=mytemplate)
+        side8_O_char=MathTex(r"\mathrm{O}",font_size=side8_three.attributes.font_size,tex_template=mytemplate)
+        side8_OEt_offset=RIGHT*(side8_OEt_label.width/2-side8_O_char.width/2)
+        side8_three.add_atom(name="O1",direction=90*DEGREES,text=r"\mathrm{O}",
+                             bond_type=BondType.DOUBLE_BOND,adjacency="P1",side=0)
+        side8_three.add_atom(name="C1",direction=210*DEGREES,text=None,
+                             bond_type=BondType.NORMAL_BOND,adjacency="P1")
+        side8_three.add_atom(name="Cl1",direction=270*DEGREES,text=r"\mathrm{Cl}",
+                             bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side8_three.add_atom(name="O2",direction=270*DEGREES,text=r"\mathrm{OEt}",
+                             bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side8_OEt_offset)
+        side8_three.add_atom(name="O3",direction=330*DEGREES,text=r"\mathrm{OEt}",
+                             bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side8_OEt_offset)
         side8_group=VGroup(side8_one,side8_two,side8_three).arrange(RIGHT,buff=0.9).move_to(ORIGIN)
         self.play(FadeIn(side8_group),run_time=0.8)
         self.wait(5.04)
