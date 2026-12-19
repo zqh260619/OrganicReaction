@@ -537,7 +537,7 @@ class test(Scene):
         sulfone_mob.charges.pop("O3",None)
         self.wait(2)
 
-        #Side Reactions
+        #-----------------------Side Reactions-----------------------
 
         #副反应（1）：羰基类——烯醇负离子进攻另一分子α-氯代酮的羰基，加合物再关环成环氧酮
         #t19（音频 5.45 s）：标题保留、其余对象淡出，画出氯代丙酮
