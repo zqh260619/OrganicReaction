@@ -1042,9 +1042,10 @@ class test(Scene):
         self.wait(0.19)
 
         #t25（音频 3.38 s）：这些副反应都会与 VNS 争夺底物（画面收回到标题）
-        self.play(FadeOut(side4_mob),run_time=0.5)
         self.play(ShowText(text_from=text24,text_to=text25,sound="text25.mp3"),run_time=0.5)
-        self.wait(2.88)
+        self.wait(3.38)
+        self.play(FadeOut(side4_mob),run_time=0.5)
+        self.wait(0.5)
 
         #t26（音频 5.18 s）：酯基不是不能做 VNS，只是窗口更窄——画出 α-氯代乙酸乙酯
         side5_mob=StructuralFormula(name="C1",pos=np.array([-0.1,0.3,0]),text=None)
