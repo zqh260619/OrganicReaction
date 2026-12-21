@@ -693,8 +693,8 @@ class test(Scene):
         self.wait(2.05)
 
         #t22（音频 3.62 s）：加合物脱水成 α,β-不饱和酮（E1cb：碱拔 α-H → 烯醇负离子 → 排 OH⁻）
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text22,sound="text22.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text21 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text21,text_to=text22,sound="text22.mp3"),
                   run_time=0.4)
 
         #加合物：C1(=O1)-C3(H2)(Cl1)，C3-C4 成键；C4 上带 OH、CH3 和 CH2Cl
@@ -796,8 +796,8 @@ class test(Scene):
         self.wait(0.42)
 
         #t23（音频 5.16 s）：碳负离子也可能进攻 C-Cl 键，发生 SN2 烷基化，生成 1,4-二羰基化合物
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text23,sound="text23.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text22 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text22,text_to=text23,sound="text23.mp3"),
                   run_time=0.4)
 
         #左边是氯代丙酮的烯醇负离子：羰基氧带负电荷、C1=C3 是双键（α 碳上的氢已经拔掉）
@@ -850,8 +850,8 @@ class test(Scene):
         self.wait(2.36)
 
         #t24（音频 4.94 s）：另一个 α-C（CH3）上也有 H 时，可发生 Favorskii 重排——分子内关成环丙酮，再开环成羧酸盐
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text24,sound="text24.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text23 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text23,text_to=text24,sound="text24.mp3"),
                   run_time=0.3)
 
         #氯代丙酮：羰基碳 C1、O 向上；CH3 的碳 C2 在左下（带一个显式 H1），CH2Cl 的碳 C3 在右下（只画一个 Cl1，在右上 30°）
@@ -1143,8 +1143,8 @@ class test(Scene):
         self.wait(3.41)
 
         #t28（音频 3.86 s）：芳烃缺电子不足或卤代酯过量时——画出两分子 α-氯代乙酸乙酯，左边已经成了碳负离子
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text28,sound="text28.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text27 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text27,text_to=text28,sound="text28.mp3"),
                   run_time=0.4)
 
         #左边分子：酯羰基碳 C1、O1 向上、EtO 左下、α 碳 C2 右下（带 Cl1），C2 上带负电荷
@@ -1211,8 +1211,8 @@ class test(Scene):
         self.wait(2.5)
 
         #t31（音频 3.94 s）：也可能走 Darzens 途径——同一加合物的醇盐进攻 CH2Cl，关环得到环氧酸酯
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text31,sound="text31.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text30 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text30,text_to=text31,sound="text31.mp3"),
                   run_time=0.4)
 
         #重建加合物（与 t29 结束时相同）：两分子酯以 C2-C4 相连，C4 上是 O3⁻、OEt 和 CH2Cl
@@ -1261,8 +1261,8 @@ class test(Scene):
         self.wait(1.54)
 
         #t32（音频 6.84 s）：结论——磺酰基、氰基、膦酸酯这些吸电子基更干净，更适合 VNS
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text32,sound="text32.mp3"),
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text31 and mob not in VNS_mechanism.get_family()],
+                  ShowText(text_from=text31,text_to=text32,sound="text32.mp3"),
                   run_time=0.5)
         #三种试剂画成结构式：Cl-CH2-SO2-Ph、Cl-CH2-C≡N、Cl-CH2-P(=O)(OEt)2
         side8_one=StructuralFormula(name="C1",pos=ORIGIN,text=None)
