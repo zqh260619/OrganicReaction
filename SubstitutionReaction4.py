@@ -848,7 +848,7 @@ class test(Scene):
         self.play(*[FadeOut(mob) for mob in self.mobjects if mob is not text23 and mob not in VNS_mechanism.get_family()],run_time=0.3)
 
         #氯代丙酮：羰基碳 C1、O 向上；CH3 的碳 C2 在左下（带一个显式 H1），CH2Cl 的碳 C3 在右下（只画一个 Cl1，在右上 30°）
-        side4_mob=StructuralFormula(name="C1",pos=np.array([-0.3,0.2,0]),text=None)
+        side4_mob=StructuralFormula(name="C1",pos=np.array([-0.3,0.7,0]),text=None)
         side4_mob.add_atom(name="O1",direction=90*DEGREES,text=r"\mathrm{O}",
                            bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=0)
         side4_mob.add_atom(name="C2",direction=210*DEGREES,text=None,
