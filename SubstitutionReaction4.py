@@ -536,6 +536,8 @@ class test(Scene):
         sulfone_mob.remove(H3O_O_mob,H3O_lone_pair)
         sulfone_mob.charges.pop("O3",None)
         self.wait(2)
+        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()])
+        self.wait(0.1)
 
         #-----------------------Side Reactions-----------------------
 
@@ -557,9 +559,7 @@ class test(Scene):
 
         #副反应（1）：羰基类——烯醇负离子进攻另一分子α-氯代酮的羰基，加合物再关环成环氧酮
         #t19（音频 5.45 s）：标题保留、其余对象淡出，画出氯代丙酮
-        self.play(*[FadeOut(mob) for mob in self.mobjects if mob not in VNS_mechanism.get_family()],
-                  ShowText(text_to=text19,sound="text19.mp3"),
-                  run_time=1.5)
+        self.play(ShowText(text_to=text19,sound="text19.mp3"),run_time=1.5)
         self.wait(0.2)
 
         #氯代丙酮：羰基碳在左、O 向上、H3C 左下；α 碳右下，H 朝右上、H 朝左下、Cl 朝下
