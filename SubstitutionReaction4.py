@@ -556,11 +556,87 @@ class test(Scene):
         text30=Description(text=r"\text{这时可能发生}\mathrm{Claisen}\text{缩合，生成}\mathrm{\beta-}\text{酮酸酯}")
         text31=Description(text=r"\text{也可能走}\mathrm{Darzens}\text{途径，关环得到环氧酸酯}")
         text32=Description(text=r"\text{所以}\mathrm{SO_2R}\text{、}\mathrm{CN}\text{、}\mathrm{PO(OR)_2}\text{这些基团更干净，更适合}\mathrm{VNS}")
+        text33=Description(text=r"\text{常见的吸电子基团有}\mathrm{-COR}\text{、}\mathrm{-COOR}\text{、}\mathrm{-SO_2R}\text{、}\mathrm{-CN}\text{、}\mathrm{-PO(OR)_2}\text{等}")
+
+        #常见吸电子基团总览：酮羰基、酯基、磺酰基、氰基、二烷氧基磷酰基；R 表示底物一侧的通用基团，左侧短横线表示与底物相连的键
+        side_ewg_heading=MathTex(r"\text{常见的吸电子基团}",font_size=32,tex_template=mytemplate)
+
+        #酮羰基 -C(=O)R：羰基碳 sp2，O 在 60°、R 在 300°
+        side_ewg1=StructuralFormula(name="C1",pos=ORIGIN,text=None)
+        side_ewg1.add_atom(name="O1",direction=60*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=0)
+        side_ewg1.add_atom(name="R1",direction=300*DEGREES,text=r"\mathrm{R}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side_ewg1_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg1.attributes.bond_stroke_width,color=side_ewg1.attributes.color)
+        side_ewg1_mob=VGroup(side_ewg1,side_ewg1_stub)
+
+        #酯基 -C(=O)OR：羰基碳 sp2，羰基 O 在 60°、酯 O 在 300°，R 在酯 O 的正右方
+        side_ewg2=StructuralFormula(name="C1",pos=ORIGIN,text=None)
+        side_ewg2.add_atom(name="O1",direction=60*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=0)
+        side_ewg2.add_atom(name="O2",direction=300*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="C1")
+        side_ewg2.add_atom(name="R1",direction=0*DEGREES,text=r"\mathrm{R}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="O2")
+        side_ewg2_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg2.attributes.bond_stroke_width,color=side_ewg2.attributes.color)
+        side_ewg2_mob=VGroup(side_ewg2,side_ewg2_stub)
+
+        #磺酰基 -SO2R：S 的四个键成 X 形，O 在 90°/270°，R 在 0°
+        side_ewg3=StructuralFormula(name="S1",pos=ORIGIN,text=r"\mathrm{S}")
+        side_ewg3.add_atom(name="O1",direction=90*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="S1",side=0)
+        side_ewg3.add_atom(name="O2",direction=270*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="S1",side=0)
+        side_ewg3.add_atom(name="R1",direction=0*DEGREES,text=r"\mathrm{R}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="S1")
+        side_ewg3_stub=Line(start=ORIGIN+LEFT*(0.6+side_ewg3.attributes.edge_global),end=ORIGIN+LEFT*side_ewg3.attributes.edge_global,stroke_width=side_ewg3.attributes.bond_stroke_width,color=side_ewg3.attributes.color)
+        side_ewg3_mob=VGroup(side_ewg3,side_ewg3_stub)
+
+        #氰基 -C≡N：sp 碳与 N 共线
+        side_ewg4=StructuralFormula(name="C1",pos=ORIGIN,text=None)
+        side_ewg4.add_atom(name="N1",direction=0*DEGREES,text=r"\mathrm{N}",
+                           bond_type=BondType.TRIPLE_BOND,adjacency="C1")
+        side_ewg4_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg4.attributes.bond_stroke_width,color=side_ewg4.attributes.color)
+        side_ewg4_mob=VGroup(side_ewg4,side_ewg4_stub)
+
+        #二烷氧基磷酰基 -P(=O)(OR)2：P 的四个键按 120°/120°/60°/60° 排布（P=O 在 60°，R 接在 O 上，两个 OR 标签的 O 落在锚点上）
+        side_ewg5=StructuralFormula(name="P1",pos=ORIGIN,text=r"\mathrm{P}")
+        side_ewg5.add_atom(name="O1",direction=60*DEGREES,text=r"\mathrm{O}",
+                           bond_type=BondType.DOUBLE_BOND,adjacency="P1",side=0)
+        side_ewg5_OR_label=MathTex(r"\mathrm{OR}",font_size=side_ewg5.attributes.font_size,tex_template=mytemplate)
+        side_ewg5_O_char=MathTex(r"\mathrm{O}",font_size=side_ewg5.attributes.font_size,tex_template=mytemplate)
+        side_ewg5_OR_offset=RIGHT*(side_ewg5_OR_label.width/2-side_ewg5_O_char.width/2)
+        side_ewg5.add_atom(name="O2",direction=240*DEGREES,text=r"\mathrm{OR}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side_ewg5_OR_offset)
+        side_ewg5.add_atom(name="O3",direction=300*DEGREES,text=r"\mathrm{OR}",
+                           bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side_ewg5_OR_offset)
+        side_ewg5_stub=Line(start=ORIGIN+LEFT*(0.6+side_ewg5.attributes.edge_global),end=ORIGIN+LEFT*side_ewg5.attributes.edge_global,stroke_width=side_ewg5.attributes.bond_stroke_width,color=side_ewg5.attributes.color)
+        side_ewg5_mob=VGroup(side_ewg5,side_ewg5_stub)
+
+        side_ewg_row=VGroup(side_ewg1_mob,side_ewg2_mob,side_ewg3_mob,side_ewg4_mob,side_ewg5_mob).arrange(RIGHT,buff=0.8).move_to([0,-0.55,0])
+        side_ewg1_label=MathTex(r"\text{酮羰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg1_mob.get_center()[0],0.98,0])
+        side_ewg2_label=MathTex(r"\text{酯基}",font_size=30,tex_template=mytemplate).move_to([side_ewg2_mob.get_center()[0],0.98,0])
+        side_ewg3_label=MathTex(r"\text{磺酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg3_mob.get_center()[0],0.98,0])
+        side_ewg4_label=MathTex(r"\text{氰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg4_mob.get_center()[0],0.98,0])
+        side_ewg5_label=MathTex(r"\text{二烷氧基磷酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg5_mob.get_center()[0],0.98,0])
+        side_ewg_heading.move_to([0,1.72,0])
+        side_ewg_group=VGroup(side_ewg_heading,side_ewg_row,side_ewg1_label,side_ewg2_label,side_ewg3_label,side_ewg4_label,side_ewg5_label)
+
+        #红叉的方框只用来定尺寸和位置，不加入画面
+        side_ewg1_cross=Cross(Rectangle(width=max(side_ewg1_mob.width,side_ewg1_label.width)+0.32,height=side_ewg1_label.get_top()[1]-side_ewg1_mob.get_bottom()[1]+0.28).move_to([side_ewg1_mob.get_center()[0],(side_ewg1_label.get_top()[1]+side_ewg1_mob.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
+        side_ewg2_cross=Cross(Rectangle(width=max(side_ewg2_mob.width,side_ewg2_label.width)+0.32,height=side_ewg2_label.get_top()[1]-side_ewg2_mob.get_bottom()[1]+0.28).move_to([side_ewg2_mob.get_center()[0],(side_ewg2_label.get_top()[1]+side_ewg2_mob.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
+
+        #t33（音频 6.65 s）：常见的吸电子基团——标题与五个基团的结构式一起出现
+        self.play(ShowText(text_to=text33,sound="text33.mp3"),FadeIn(side_ewg_group),run_time=1.5)
+        self.wait(5.15)
 
         #副反应（1）：羰基类——烯醇负离子进攻另一分子α-氯代酮的羰基，加合物再关环成环氧酮
-        #t19（音频 5.45 s）：标题保留、其余对象淡出，画出氯代丙酮
-        self.play(ShowText(text_to=text19,sound="text19.mp3"),run_time=1.5)
-        self.wait(0.2)
+        #t19（音频 5.45 s）：先在酮羰基和酯基上打红叉，淡出总览，再画出氯代丙酮
+        self.play(ShowText(text_from=text33,text_to=text19,sound="text19.mp3"),
+                  Create(side_ewg1_cross),Create(side_ewg2_cross),
+                  run_time=1.0)
+        self.wait(4.95)
+        self.play(FadeOut(side_ewg_group,side_ewg1_cross,side_ewg2_cross),run_time=0.5)
 
         #氯代丙酮：羰基碳在左、O 向上、H3C 左下；α 碳右下，H 朝右上、H 朝左下、Cl 朝下
         side_mob=StructuralFormula(name="C1",pos=np.array([-0.85,0.2,0]),text=None)
@@ -590,7 +666,9 @@ class test(Scene):
         side_HO_mob=AtomicCluster(text=r"\mathrm{OH}",pos=side_HO_pos,text_offset=side_HO_offset,
                                   attributes=side_mob.attributes)
 
-        self.play(Create(side_mob),run_time=1.2)
+        self.play(Create(side_mob),
+                  ShowText(text_from=text19,text_to=text20,sound="text20.mp3"),
+                  run_time=1.2)
 
         #HO- 等 Create 之后再注册进结构式：先注册的话 Create 会连它一起画出来，FadeIn 就重复了；
         #注册后要显式 add，否则它只在结构式组里、屏幕上不渲染
@@ -599,7 +677,7 @@ class test(Scene):
         side_HO_negative=side_mob.charges["HO"]
         self.add(side_HO_mob,side_HO_negative)
         self.play(FadeIn(side_HO_mob),FadeIn(side_HO_negative),run_time=0.5)
-        self.wait(2.05)
+        self.wait(1.05)
 
         #t20（音频 5.59 s）：HO- 拔 α-H，水离开，第二分子氯代丙酮出现，碳负离子进攻它的羰基
         #拔 α-H：O 的负电荷变成 O-H 键，C-H 键的电子留成 α 碳上的负电荷
@@ -617,8 +695,7 @@ class test(Scene):
                                   target=side_C1_C3_double),
                      (side_C1_O1_double,VGroup(side_C1_O1_single,side_O1_negative))],
         )
-        self.play(side_mob.electron_migration(steps=[step_side_deprotonation],run_time=1.0),
-                  ShowText(text_from=text19,text_to=text20,sound="text20.mp3"))
+        self.play(side_mob.electron_migration(steps=[step_side_deprotonation],run_time=1.0))
 
         #水离开，留下碳负离子
         side_H1_mob=side_mob.atomic_clusters["H1"][Mobject]
