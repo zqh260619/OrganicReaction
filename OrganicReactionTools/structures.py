@@ -8,7 +8,7 @@ from typing import Callable
 from .parameters import bond_length, bond_stroke_width, ratio_transition_state, edge, txt_size, default_charge_edge, partial_charge_font_size
 from .attributes import AttributeHolder
 from .atoms import AtomicCluster
-from .bonds import Bond, BondType, BondLookup
+from .bonds import Bond, BondType, BondLookup, OpenBond
 from .charges import Charge, ChargeType
 from .animations import RotateAtoms, ElectronMigration, ElectronMigrationStep
 from .decorations import BondPolarityArrow
@@ -86,6 +86,7 @@ class StructuralFormula(VGroup):
                 self.atomic_clusters[name]={Mobject:None,"pos":pos,"adj":[],Bond:[]}
 
         self.charges={}
+        self.open_bonds={}
 
     @property
     def bond_lookup(self) -> BondLookup:
@@ -371,6 +372,79 @@ class StructuralFormula(VGroup):
                         atom1=start,
                         atom2=end)
 
+    def build_open_bond(self,*,
+                        atom:str,
+                        direction:float,
+                        length:float|None=None,
+                        wave_span:float|None=None,
+                        wave_amplitude:float|None=None,
+                        wave_cycles:float|None=None)->OpenBond:
+        """创建基团连接点用的开放价键（半键 + 端点垂直波浪线），但不加入结构式。
+
+        单独展示基团、取代基或分子片段时，用它标明与其余分子的连接点：
+        从 atom 沿 direction 伸出一段半键，开放端画一条垂直于键的波浪线。
+
+        Parameters
+        ----------
+        atom : str
+            半键所在的原子名；该原子有文本标签时，直线起点自动从标签边缘
+            外退一个 edge_global。
+        direction : float
+            从原子指向开放端（波浪线）的方向（弧度）。
+        length : float | None
+            直线段可见长度；None 时取 length_global*openbond_length_ratio。
+        wave_span : float | None
+            波浪线总长度（垂直键方向）；None 时取 length_global*openbond_wave_span_ratio。
+        wave_amplitude : float | None
+            波浪线振幅（沿键方向）；None 时取 length_global*openbond_wave_amplitude_ratio。
+        wave_cycles : float | None
+            波浪线周期数；None 时取 openbond_wave_cycles。
+
+        Returns
+        -------
+        OpenBond
+            创建的开放价键对象（未添加到 StructuralFormula 中）。
+        """
+        if atom not in self.atomic_clusters:
+            raise ValueError(f"原子 '{atom}' 不存在于结构中。")
+        return OpenBond(start=self.atomic_clusters[atom]["pos"],
+                        direction=direction,
+                        start_edge=(self.atomic_clusters[atom][Mobject]!=None),
+                        attributes=self.attributes,
+                        length=length,
+                        wave_span=wave_span,
+                        wave_amplitude=wave_amplitude,
+                        wave_cycles=wave_cycles)
+
+    def add_open_bond(self,*,
+                      atom:str,
+                      direction:float,
+                      length:float|None=None,
+                      wave_span:float|None=None,
+                      wave_amplitude:float|None=None,
+                      wave_cycles:float|None=None)->OpenBond:
+        """在 atom 处添加开放价键（基团半键 + 垂直波浪线）并加入结构式。
+
+        用于单独展示基团/取代基时标明连接点。创建的 OpenBond 会登记到
+        self.open_bonds[atom] 列表，并像普通键一样随结构式整体移动；
+        rotate_atoms 会让它随所在原子一起转向，delete_atom 会一并删除。
+        参数含义见 build_open_bond。
+
+        Returns
+        -------
+        OpenBond
+            添加到结构式中的开放价键对象。
+        """
+        open_bond=self.build_open_bond(atom=atom,
+                                       direction=direction,
+                                       length=length,
+                                       wave_span=wave_span,
+                                       wave_amplitude=wave_amplitude,
+                                       wave_cycles=wave_cycles)
+        self.add(open_bond)
+        self.open_bonds.setdefault(atom,[]).append(open_bond)
+        return open_bond
+
     def build_charge(self,*,
                      text:str,
                      pos:Vector3D,
@@ -463,6 +537,9 @@ class StructuralFormula(VGroup):
                 deletes.append(self.charges[name])
                 self.remove(self.charges[name])
                 self.charges.pop(name)
+            for open_bond in self.open_bonds.pop(name,[]):
+                deletes.append(open_bond)
+                self.remove(open_bond)
             for adjacency in self.atomic_clusters[name]["adj"]:
                 self.atomic_clusters[adjacency][Bond]=[bond for bond in self.atomic_clusters[adjacency][Bond] if bond not in self.atomic_clusters[name][Bond]]
                 self.atomic_clusters[adjacency]["adj"].remove(name)

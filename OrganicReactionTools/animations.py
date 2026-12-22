@@ -179,6 +179,7 @@ class RotateAtoms(Animation):
     旋转过程中标签始终位于"旋转后的锚点 + 原偏移"处，偏移既不丢失
     也不随键转动。因此向右偏移的标签在原子转到任何角度后依旧向右，
     需要"标签跟着分子一起转"时请在动画结束后自行重新设置偏移。
+    挂在待旋原子上的开放价键（OpenBond）随原子一起绕中心转向。
     """
     def __init__(self,*,
                  structural_formula:'StructuralFormula',
@@ -241,6 +242,12 @@ class RotateAtoms(Animation):
                 charge_center=structural_formula.charges[name].get_center()
                 atom_pos=structural_formula.atomic_clusters[name]["pos"]
                 self.charge_offsets[name]=charge_center-atom_pos
+
+        # 记录挂在待旋原子上的开放价键（半键 + 波浪线）：方向随原子转角旋转
+        self.open_bond_states=[]
+        for name in atom_names:
+            for open_bond in structural_formula.open_bonds.get(name,[]):
+                self.open_bond_states.append((open_bond,name,float(open_bond.direction)))
 
         super().__init__(mobject=structural_formula,run_time=run_time,rate_func=rate_func,**kwargs)
 
@@ -348,6 +355,10 @@ class RotateAtoms(Animation):
             if name in self.charge_offsets:
                 new_charge_pos=self.sf.atomic_clusters[name]["pos"]+self.charge_offsets[name]
                 self.sf.charges[name].move_to(new_charge_pos)
+
+        # 更新开放价键：锚点跟随原子，方向同步转过当前角度
+        for open_bond,name,initial_direction in self.open_bond_states:
+            open_bond.rebuild(start=self.sf.atomic_clusters[name]["pos"],direction=initial_direction+current_angle)
 
 class BondTypeTransform(Transform):
     """化学键类型变换+旋转动画（独立动画类）。

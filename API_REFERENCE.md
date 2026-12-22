@@ -171,6 +171,10 @@ class MathTex(_ManimMathTex):
 | `bond_stroke_width` | `DEFAULT_STROKE_WIDTH`（=4） | 化学键线宽（普通/双/三/虚键用它，楔形 `InBond` 取它的一半） |
 | `edge` | `0.25` | 键两端相对原子文本的边距（避免线穿过文字） |
 | `ratio_transition_state` | `1.2` | 过渡态虚键长度的放大比例 |
+| `openbond_length_ratio` | `0.5` | 开放价键（基团半键）默认直线长度比例（相对 `length_global`） |
+| `openbond_wave_span_ratio` | `0.8` | 开放价键末端波浪线默认总长度比例（相对 `length_global`） |
+| `openbond_wave_amplitude_ratio` | `0.05` | 开放价键末端波浪线默认振幅比例（相对 `length_global`） |
+| `openbond_wave_cycles` | `3.0` | 开放价键末端波浪线默认周期数（3 个周期 = 6 个半波；波长 = `wave_span/wave_cycles` = 0.8/3 ≈ 0.267，与旧默认 0.4/1.5 相同；`t=0.5` 过零，中心落在开放端） |
 | `default_charge_edge` | `0.1` | 电荷相对原子文本的默认边距 |
 | `reaction_arrow_buffer` | `1` | `ReactionArrow` 自适应长度相对上下方宽度的余量 |
 | `reaction_arrow_gap` | `0.2` | 反应箭头与上下方文本边界的间距 |
@@ -436,6 +440,37 @@ class BondLookup:
     （都给则要求键同时连着两端），类型可选过滤；两个都不给抛 `ValueError`；找不到返回 `None`；
   - `all_bonds()`：全结构去重后的键列表，按首次出现顺序（内部按 `id` 去重，因一条键同时挂在两个原子上）。
 - **错误**：原子名不存在时，`bonds` / `of_type` / `find` / `between` 均抛 `ValueError("原子 'X' 不存在于结构中。")`。
+
+### 4.10 `OpenBond` — 开放价键（基团连接点半键）
+
+```python
+class OpenBond(VGroup):
+    def __init__(self, *, start: Vector3D, direction: float, attributes: AttributeHolder,
+                 length: float | None = None, start_edge: bool = False,
+                 wave_span: float | None = None, wave_amplitude: float | None = None,
+                 wave_cycles: float | None = None)
+```
+
+- **用途**：单独展示基团、取代基或分子片段时标明连接点（attachment point），避免无文本标签的端点被误认为"省略标签的碳原子"。形式参考 CDX 对外连接点约定（`Atom_ExternalConnectionType` 的 `Wavy`：*"The attachment point is indicated by a wavy line perpendicular to the end of a bond"*；[IUPAC FAIRSpec CDX 文档](https://iupac.github.io/IUPAC-FAIRSpec/cdx_sdk/properties/Atom_ExternalConnectionType.htm)）：**先画一段半键（短直线），再在开放端画一条垂直于键的波浪线**。
+- **结构**：`VGroup`，`submobjects = [line, wave]`；`line` 是 `Line`，`wave` 是 `VMobject` 正弦曲线。两者线宽都取 `attributes.bond_stroke_width`、颜色取 `attributes.color`。
+- **几何**（`direction` 从原子指向开放端；`d = (cos, sin, 0)`，`n = (-sin, cos, 0)` 为法向）：
+  - 直线起点 = `start + start_edge*edge_global*d`，开放端 = `open_end = 起点 + length*d`；
+  - 波浪线以 `open_end` 为中心、沿法向 `n` 铺开总长 `wave_span`，沿键方向按
+    `wave_amplitude*sin(2π*wave_cycles*(t-0.5))` 起伏（默认 3 个周期 = 6 个半波）；
+    `t=0.5` 时正弦为 0，即波浪线中心（拐点）恰好经过 `open_end`，整条曲线关于 `open_end` 中心对称；
+  - 直线终点止于 `open_end`（波浪线中心），因此半键正好接在波浪线上，不会从波浪线里穿出来。
+- **默认值**：`length=None` → `length_global*openbond_length_ratio`（默认 0.5）；
+  `wave_span=None` → `length_global*openbond_wave_span_ratio`（0.8）；
+  `wave_amplitude=None` → `length_global*openbond_wave_amplitude_ratio`（0.05）；
+  `wave_cycles=None` → `openbond_wave_cycles`（3.0）。
+  默认总长从 0.4 加倍到 0.8 的同时周期数从 1.5 加倍到 3.0，单波波长保持为
+  `0.8/3 = 0.4/1.5 ≈ 0.267`，即"波峰变多、波长不变"（振幅仍为 0.05）。
+- **`start_edge`**：原子有文本标签时应为 `True`，直线起点从锚点后退一个 `edge_global`；`length` 是**可见直线长度**，不会因此变短。`StructuralFormula.build_open_bond / add_open_bond` 会自动按原子有无文本标签设置它。
+- **校验**：`length`、`wave_span`、`wave_amplitude`、`wave_cycles` 都必须大于 0，否则抛 `ValueError("开放价键……必须大于 0，实际为 …。")`。
+- **几何属性**：`line`、`wave`、`start`、`direction`、`line_start`、`open_end`、`length`、`wave_span`、`wave_amplitude`、`wave_cycles`、`start_edge`。
+  `rebuild(start=..., direction=...)` 按新的锚点与方向**原地**重算几何（不删建对象，`RotateAtoms` 逐帧调用它）。
+- **注意**：`OpenBond` **不是** `Bond`、也不在 `BondType` / `BondLookup` 里 —— 它只连着一个真实原子，另一端是"其余部分"，不参与电子迁移登记。
+  通常不直接实例化，而是用 `StructuralFormula.add_open_bond(...)` 创建并加入结构式（见 9.1）。
 
 ---
 
@@ -1082,15 +1117,17 @@ class RotateAtoms(Animation):
                  run_time: float = 1.0, rate_func: Callable = smooth, **kwargs)
 ```
 
-- **用途**：绕指定中心旋转一个或多个原子，**相连化学键实时伸缩**跟随，电荷随原子平移。
+- **用途**：绕指定中心旋转一个或多个原子，**相连化学键实时伸缩**跟随，电荷随原子平移，挂在待旋原子上的开放价键（`OpenBond`）也随原子同步转向。
   比"整体 rotate mobject"更正确 —— 键的几何是按原子锚点重算的，不会被拉变形。
 - **`center`**：可以是原子名字符串或坐标；为名字时 `about_edge=True`（默认）以该原子的
   **键端点坐标 `pos`** 为旋转中心，`False` 则以**原子文本的视觉中心**为中心
   （文本为 `None` 时回退到 `pos`）。
 - **准备阶段（构造时快照）**：记录各待旋原子的初始 `pos`；建立"键 → 所连两原子名"映射
-  （只覆盖与待旋原子相连的键）；记录每个原子电荷中心相对原子 `pos` 的偏移量 ⇒ 旋转时电荷保持相对位置。
+  （只覆盖与待旋原子相连的键）；记录每个原子电荷中心相对原子 `pos` 的偏移量 ⇒ 旋转时电荷保持相对位置；
+  记录 `sf.open_bonds` 中挂在这些原子上的 `OpenBond` 及其初始方向。
 - **每帧**：按 `angle*rate_func(α)` 旋转原子 → 更新 `atomic_clusters[name]["pos"]` 与 mobject 位置
-  → 调 `_rebuild_bond` **原地**重置各键几何（不删不建，避免残留）→ 平移电荷。
+  → 调 `_rebuild_bond` **原地**重置各键几何（不删不建，避免残留）→ 平移电荷
+  → 调 `OpenBond.rebuild(start=旋转后原子 pos, direction=初始方向+当前角度)` 重算半键与末端波浪线（波浪线始终垂直于半键）。
 - **`_rebuild_bond` 覆盖全部键型**：单键/虚键用 `put_start_and_end_on`；外向楔形用 `set_points_as_corners`；
   内向楔形逐条重建；三键与双键按 `side` 分支重算 —— 与构造期的几何公式一一对应。
 - **矩阵式需求**：从 `StructuralFormula.rotate_atoms(...)` 获取实例更省事（会先做参数校验）。
@@ -1207,13 +1244,14 @@ class StructuralFormula(VGroup):
 | `attributes` | `AttributeHolder` | 本结构式的样式属性 |
 | `atomic_clusters` | `dict[str, dict]` | 原子表，值是 `{Mobject: 文本或None, "pos": 坐标, "adj": [邻接名], Bond: [键]}` |
 | `charges` | `dict[str, Charge]` | 原子名 → 电荷包装器 |
+| `open_bonds` | `dict[str, list[OpenBond]]` | 原子名 → 挂在该原子上的开放价键（见 4.10） |
 | `bond_lookup` | property → `BondLookup` | 键查询器（见 4.9） |
 
 > 访问原子与键的惯用法（见 [test.py](test.py#L42-L44)）：
 > `sf.atomic_clusters["O1"][Mobject]` 取文本、`sf.atomic_clusters["O1"][Bond][0]` 取第一条键、
 > `sf.charges["O1"]` 取电荷。
 
-**方法清单（1 个 property + 17 个方法，共 18 项）**：
+**方法清单（1 个 property + 19 个方法，共 20 项）**：
 
 #### （1）建结构
 
@@ -1235,6 +1273,26 @@ class StructuralFormula(VGroup):
 - **`build_bond(...) -> Bond`** — 与 `add_bond` **参数完全一致**，但**只创建不添加**：
   返回键对象而不挂进结构式。用途是先在场景外准备好"目标键"，再交给 `ElectronMigrationStep`
   做 `ReplacementTransform` 的 target。
+- **`build_open_bond(*, atom, direction, length=None, wave_span=None, wave_amplitude=None, wave_cycles=None) -> OpenBond`**
+  创建开放价键（基团半键 + 端点垂直波浪线）但**不加入结构式**（见 4.10）。
+  `atom` 不存在抛 `ValueError`；`atom` 有文本标签时自动把 `start_edge` 置为 `True`
+  （直线起点从标签边缘外退一个 `edge_global`，`length` 为可见直线长度）。
+  默认长度/波浪参数见 4.10。
+- **`add_open_bond(*, atom, direction, length=None, wave_span=None, wave_amplitude=None, wave_cycles=None) -> OpenBond`**
+  同上并**加入结构式**，同时登记到 `self.open_bonds[atom]`，返回创建的 `OpenBond`。
+  用于单独展示基团的连接点，例如：
+
+  ```python
+  sf = StructuralFormula(name="C1", pos=ORIGIN, text=None)
+  sf.add_atom(name="O1", direction=60*DEGREES, text=r"\mathrm{O}",
+              bond_type=BondType.DOUBLE_BOND, adjacency="C1", side=0)
+  sf.add_atom(name="R1", direction=300*DEGREES, text=r"\mathrm{R}",
+              bond_type=BondType.NORMAL_BOND, adjacency="C1")
+  sf.add_open_bond(atom="C1", direction=180*DEGREES)   # 左侧半键末端带垂直波浪线
+  ```
+
+  有多个连接点时可多次调用（同一原子也允许）；`rotate_atoms` 会让它随所在原子转向，
+  `delete_atom` 会一并清理。
 - **`add_charge(*, text, pos, charge_type, delta_count=1, sign="+", anchor_mode="border")`**
   给指定原子挂电荷。`text` 是**原子名**（不是电荷文本），`pos` 是方向向量（如 `UR`、`DOWN`）。
   校验：原子必须存在、该原子**不能已有电荷**。自动创建 `Charge` 并放进 `self.charges[name]` 与场景。
@@ -1250,7 +1308,7 @@ class StructuralFormula(VGroup):
 - **`delete_atom(*, names: str | list[str], anim: type[Animation] = FadeOut) -> Animation`**
   删除一个或多个原子，**返回一个可直接 `self.play(...)` 的动画**（不自己播放）。
   连带删除：该原子的文本、所有挂在它上面的键（并从邻接原子的 `[Bond]` / `adj` 中**双向**清理）、
-  该原子的电荷（从 `charges` 弹出）。原子不存在抛 `ValueError`。
+  该原子的电荷（从 `charges` 弹出）、挂在该原子上的开放价键（从 `open_bonds` 弹出）。原子不存在抛 `ValueError`。
 - **`delete_bond(*, start, end, anim=FadeOut) -> Animation`**
   删除两原子之间的键，双向清理 `[Bond]` 与 `adj`，返回淡出动画。
   内部用 `assert` 做一致性自检（键必须在两端列表中、邻接关系必须对称）；不存在键抛 `ValueError`。

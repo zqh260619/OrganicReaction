@@ -1,12 +1,14 @@
-"""化学键类、Bond 包装器、BondType 枚举与键查找器 BondLookup。"""
+"""化学键类、开放价键 OpenBond、Bond 包装器、BondType 枚举与键查找器 BondLookup。"""
 
-from manim import Polygon, VGroup, Line, DashedLine
+from manim import Polygon, VGroup, Line, DashedLine, VMobject
 from manim.typing import Vector3D
 import numpy as np
 from enum import Enum
 
 from .attributes import AttributeHolder
 from .atoms import AtomicCluster
+from .parameters import (openbond_length_ratio, openbond_wave_span_ratio,
+                         openbond_wave_amplitude_ratio, openbond_wave_cycles)
 
 #Mobject classes
 class OutBond(Polygon):
@@ -151,6 +153,98 @@ class TripleBond(VGroup):
         bond3=Line(start=start3,end=end3,color=attributes.color,stroke_width=attributes.bond_stroke_width)
 
         self.add(bond1,bond2,bond3)
+
+class OpenBond(VGroup):
+    """开放价键（基团半键）：短直线段 + 开放端垂直于键的波浪线。
+
+    单独展示基团、取代基或分子片段时，用它标明与其余分子的连接点，
+    避免无文本标签的端点被误认为省略标签的碳原子。按 CDX 对外连接点
+    约定（Atom_ExternalConnectionType 的 Wavy）：连接点由一条垂直于
+    键端的波浪线表示，即直线段沿 direction 伸出 length，开放端位于
+    直线段终点；波浪线以该点为中心、沿键的法向铺开，并沿键方向做
+    正弦起伏。正弦相位取在 t=0.5 处过零，使直线终点正好落在波浪线
+    的中心点上，半键不会从波浪线里穿出来。
+
+    Parameters
+    ----------
+    start : Vector3D
+        原子端锚点。
+    direction : float
+        从原子指向开放端的方向（弧度）。
+    attributes : AttributeHolder
+        样式属性（取 length_global、edge_global、bond_stroke_width、color）。
+    length : float | None
+        直线段可见长度；None 时取 length_global*openbond_length_ratio。
+    start_edge : bool
+        为 True 时直线起点从锚点沿 direction 缩进一个 edge_global
+        （用于带文本标签的原子）。
+    wave_span : float | None
+        波浪线总长度（沿键的法向）；None 时取 length_global*openbond_wave_span_ratio。
+    wave_amplitude : float | None
+        波浪线振幅（沿键方向）；None 时取 length_global*openbond_wave_amplitude_ratio。
+    wave_cycles : float | None
+        波浪线周期数；None 时取 openbond_wave_cycles。
+
+    Attributes
+    ----------
+    line : Line
+        直线段。
+    wave : VMobject
+        波浪线。
+    open_end : np.ndarray
+        开放端坐标（直线终点、波浪线中点）。
+    direction : float
+        当前方向（弧度），指向开放端。
+    """
+    def __init__(self,*,
+                 start:Vector3D,
+                 direction:float,
+                 attributes:'AttributeHolder',
+                 length:float|None=None,
+                 start_edge:bool=False,
+                 wave_span:float|None=None,
+                 wave_amplitude:float|None=None,
+                 wave_cycles:float|None=None):
+        super().__init__()
+        self.attributes=attributes
+        self.start_edge=start_edge
+        self.length=attributes.length_global*openbond_length_ratio if length is None else length
+        self.wave_span=attributes.length_global*openbond_wave_span_ratio if wave_span is None else wave_span
+        self.wave_amplitude=attributes.length_global*openbond_wave_amplitude_ratio if wave_amplitude is None else wave_amplitude
+        self.wave_cycles=openbond_wave_cycles if wave_cycles is None else wave_cycles
+        if self.length<=0:
+            raise ValueError(f"开放价键的长度必须大于 0，实际为 {self.length}。")
+        if self.wave_span<=0:
+            raise ValueError(f"开放价键波浪线的总长度必须大于 0，实际为 {self.wave_span}。")
+        if self.wave_amplitude<=0:
+            raise ValueError(f"开放价键波浪线的振幅必须大于 0，实际为 {self.wave_amplitude}。")
+        if self.wave_cycles<=0:
+            raise ValueError(f"开放价键波浪线的周期数必须大于 0，实际为 {self.wave_cycles}。")
+
+        self.line=Line(start=[0,0,0],end=[1,0,0],color=attributes.color,
+                       stroke_width=attributes.bond_stroke_width)
+        self.wave=VMobject()
+        self.wave.set_stroke(color=attributes.color,width=attributes.bond_stroke_width)
+        self.add(self.line,self.wave)
+        self.rebuild(start=start,direction=direction)
+
+    def rebuild(self,*,start:Vector3D,direction:float)->None:
+        """按新的原子锚点与方向原地重算直线段和波浪线（不删建对象）。"""
+        self.start=np.array(start,dtype=float)
+        self.direction=float(direction)
+        direction_vector=np.array([np.cos(self.direction),np.sin(self.direction),0.0])
+        normal_vector=np.array([-np.sin(self.direction),np.cos(self.direction),0.0])
+        start_edge_offset=self.attributes.edge_global if self.start_edge else 0.0
+        self.line_start=self.start+direction_vector*start_edge_offset
+        self.open_end=self.line_start+direction_vector*self.length
+        self.line.put_start_and_end_on(self.line_start,self.open_end)
+
+        sample_count=max(24,int(np.ceil(self.wave_cycles*24)))
+        t=np.linspace(0.0,1.0,sample_count+1)
+        phase=2*np.pi*self.wave_cycles*(t-0.5)
+        offsets=(normal_vector[None,:]*((t-0.5)*self.wave_span)[:,None]
+                 +direction_vector[None,:]*(self.wave_amplitude*np.sin(phase))[:,None])
+        self.wave.set_points_smoothly(self.open_end[None,:]+offsets)
 
 class BondType(Enum):
     NORMAL_BOND=NormalBond

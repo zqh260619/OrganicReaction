@@ -29,6 +29,15 @@ edge=0.25
 """键边距"""
 ratio_transition_state=1.2
 """过渡态键长比例"""
+#open bond
+openbond_length_ratio=0.5
+"""开放价键（基团半键）默认直线长度（相对 length_global）"""
+openbond_wave_span_ratio=0.8
+"""开放价键末端波浪线的默认总长度（相对 length_global）"""
+openbond_wave_amplitude_ratio=0.05
+"""开放价键末端波浪线的默认振幅（相对 length_global）"""
+openbond_wave_cycles=3.0
+"""开放价键末端波浪线的默认周期数（总长 0.8 时波长为 0.8/3≈0.267，与旧默认 0.4/1.5 相同）"""
 default_charge_edge=0.1
 """默认电荷边距"""
 #reaction arrow
