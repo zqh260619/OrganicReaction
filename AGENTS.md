@@ -22,6 +22,7 @@
 - 不要在工作区留下不必要的文件：临时探针脚本用完即删；审查结论写在对话里，不落盘生成报告；确需新建文件先问用户。
 - 命名与文件既有风格一致：原子名用「元素 + 序号」（`C1`/`O1`/`X1`…）；变量用 `<原子>_<角色>`（`OH_mob`、`X4_negative`、`C2_X3_bond`）；步骤名用数字后缀（`step_oh_attack2`、`step_x_attack3`）。不要字母后缀、不要 camelCase。
 - 讲解文字统一用 `Description(text=...)`；化学式写 `\mathrm{...}`，不要在 `\text{}` 里直接写 Unicode 希腊字母或 `^`。
+- 字幕（`Description`）中提到的物质统一用结构简式等化学式表达，不要用中文文字；例如写 `\mathrm{-COR}`、`\mathrm{-SO_2R}`、`\mathrm{-PO(OR)_2}`，不写“酮羰基”“磺酰基”“二烷氧基磷酰基”。
 - 多处讲解文字默认都落在同一坐标 `[0,-3,0]`，必须顺次替换、任一时刻只留一条，不能同时出现（会重叠）。
 - **不要把“消失”的动画和“显示”的动画放在同一个 `self.play` 里**：例如一边 `FadeOut` 旧对象、一边 `FadeIn`/`Write`/`ShowText` 显示新对象时，旧对象还没淡完，新对象就已经出现，容易造成对象重叠。应拆成先后两个 `self.play`：先让旧对象消失，再显示新对象。
 - **说明性文本（`Description`）的文本动画一律由用户自己添加，我不要写**：不写 `Write`/`FadeIn`/`FadeOut`/`ReplacementTransform` 等文本动画，也不替用户 `self.add`/`self.remove` 这些文本对象；我只把 `Description` 声明好。
