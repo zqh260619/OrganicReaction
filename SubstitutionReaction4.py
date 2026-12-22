@@ -558,7 +558,7 @@ class test(Scene):
         text32=Description(text=r"\text{所以}\mathrm{SO_2R}\text{、}\mathrm{CN}\text{、}\mathrm{PO(OR)_2}\text{这些基团更干净，更适合}\mathrm{VNS}")
         text33=Description(text=r"\text{常见的吸电子基团有}\mathrm{-COR}\text{、}\mathrm{-COOR}\text{、}\mathrm{-SO_2R}\text{、}\mathrm{-CN}\text{、}\mathrm{-PO(OR)_2}\text{等}")
 
-        #常见吸电子基团总览：酮羰基、酯基、磺酰基、氰基、二烷氧基磷酰基；R 表示底物一侧的通用基团，左侧短横线表示与底物相连的键
+        #常见吸电子基团总览：酮羰基、酯基、磺酰基、氰基、二烷氧基磷酰基；R 表示底物一侧的通用基团，左侧用 OpenBond（半键+波浪线）标明与底物相连的连接点
         side_ewg_heading=MathTex(r"\text{常见的吸电子基团}",font_size=32,tex_template=mytemplate)
 
         #酮羰基 -C(=O)R：羰基碳 sp2，O 在 60°、R 在 300°
@@ -567,8 +567,7 @@ class test(Scene):
                            bond_type=BondType.DOUBLE_BOND,adjacency="C1",side=0)
         side_ewg1.add_atom(name="R1",direction=300*DEGREES,text=r"\mathrm{R}",
                            bond_type=BondType.NORMAL_BOND,adjacency="C1")
-        side_ewg1_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg1.attributes.bond_stroke_width,color=side_ewg1.attributes.color)
-        side_ewg1_mob=VGroup(side_ewg1,side_ewg1_stub)
+        side_ewg1.add_open_bond(atom="C1",direction=180*DEGREES)
 
         #酯基 -C(=O)OR：羰基碳 sp2，羰基 O 在 60°、酯 O 在 300°，R 在酯 O 的正右方
         side_ewg2=StructuralFormula(name="C1",pos=ORIGIN,text=None)
@@ -578,8 +577,7 @@ class test(Scene):
                            bond_type=BondType.NORMAL_BOND,adjacency="C1")
         side_ewg2.add_atom(name="R1",direction=0*DEGREES,text=r"\mathrm{R}",
                            bond_type=BondType.NORMAL_BOND,adjacency="O2")
-        side_ewg2_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg2.attributes.bond_stroke_width,color=side_ewg2.attributes.color)
-        side_ewg2_mob=VGroup(side_ewg2,side_ewg2_stub)
+        side_ewg2.add_open_bond(atom="C1",direction=180*DEGREES)
 
         #磺酰基 -SO2R：S 的四个键成 X 形，O 在 90°/270°，R 在 0°
         side_ewg3=StructuralFormula(name="S1",pos=ORIGIN,text=r"\mathrm{S}")
@@ -589,15 +587,13 @@ class test(Scene):
                            bond_type=BondType.DOUBLE_BOND,adjacency="S1",side=0)
         side_ewg3.add_atom(name="R1",direction=0*DEGREES,text=r"\mathrm{R}",
                            bond_type=BondType.NORMAL_BOND,adjacency="S1")
-        side_ewg3_stub=Line(start=ORIGIN+LEFT*(0.6+side_ewg3.attributes.edge_global),end=ORIGIN+LEFT*side_ewg3.attributes.edge_global,stroke_width=side_ewg3.attributes.bond_stroke_width,color=side_ewg3.attributes.color)
-        side_ewg3_mob=VGroup(side_ewg3,side_ewg3_stub)
+        side_ewg3.add_open_bond(atom="S1",direction=180*DEGREES)
 
         #氰基 -C≡N：sp 碳与 N 共线
         side_ewg4=StructuralFormula(name="C1",pos=ORIGIN,text=None)
         side_ewg4.add_atom(name="N1",direction=0*DEGREES,text=r"\mathrm{N}",
                            bond_type=BondType.TRIPLE_BOND,adjacency="C1")
-        side_ewg4_stub=Line(start=ORIGIN+LEFT*0.6,end=ORIGIN,stroke_width=side_ewg4.attributes.bond_stroke_width,color=side_ewg4.attributes.color)
-        side_ewg4_mob=VGroup(side_ewg4,side_ewg4_stub)
+        side_ewg4.add_open_bond(atom="C1",direction=180*DEGREES)
 
         #二烷氧基磷酰基 -P(=O)(OR)2：P 的四个键按 120°/120°/60°/60° 排布（P=O 在 60°，R 接在 O 上，两个 OR 标签的 O 落在锚点上）
         side_ewg5=StructuralFormula(name="P1",pos=ORIGIN,text=r"\mathrm{P}")
@@ -610,21 +606,20 @@ class test(Scene):
                            bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side_ewg5_OR_offset)
         side_ewg5.add_atom(name="O3",direction=300*DEGREES,text=r"\mathrm{OR}",
                            bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side_ewg5_OR_offset)
-        side_ewg5_stub=Line(start=ORIGIN+LEFT*(0.6+side_ewg5.attributes.edge_global),end=ORIGIN+LEFT*side_ewg5.attributes.edge_global,stroke_width=side_ewg5.attributes.bond_stroke_width,color=side_ewg5.attributes.color)
-        side_ewg5_mob=VGroup(side_ewg5,side_ewg5_stub)
+        side_ewg5.add_open_bond(atom="P1",direction=180*DEGREES)
 
-        side_ewg_row=VGroup(side_ewg1_mob,side_ewg2_mob,side_ewg3_mob,side_ewg4_mob,side_ewg5_mob).arrange(RIGHT,buff=0.8).move_to([0,-0.55,0])
-        side_ewg1_label=MathTex(r"\text{酮羰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg1_mob.get_center()[0],0.98,0])
-        side_ewg2_label=MathTex(r"\text{酯基}",font_size=30,tex_template=mytemplate).move_to([side_ewg2_mob.get_center()[0],0.98,0])
-        side_ewg3_label=MathTex(r"\text{磺酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg3_mob.get_center()[0],0.98,0])
-        side_ewg4_label=MathTex(r"\text{氰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg4_mob.get_center()[0],0.98,0])
-        side_ewg5_label=MathTex(r"\text{二烷氧基磷酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg5_mob.get_center()[0],0.98,0])
+        side_ewg_row=VGroup(side_ewg1,side_ewg2,side_ewg3,side_ewg4,side_ewg5).arrange(RIGHT,buff=0.8).move_to([0,-0.55,0])
+        side_ewg1_label=MathTex(r"\mathrm{-COR}",font_size=30,tex_template=mytemplate).move_to([side_ewg1.get_center()[0],0.98,0])
+        side_ewg2_label=MathTex(r"\mathrm{-COOR}",font_size=30,tex_template=mytemplate).move_to([side_ewg2.get_center()[0],0.98,0])
+        side_ewg3_label=MathTex(r"\mathrm{-SO_2R}",font_size=30,tex_template=mytemplate).move_to([side_ewg3.get_center()[0],0.98,0])
+        side_ewg4_label=MathTex(r"\mathrm{-CN}",font_size=30,tex_template=mytemplate).move_to([side_ewg4.get_center()[0],0.98,0])
+        side_ewg5_label=MathTex(r"\mathrm{-PO(OR)_2}",font_size=30,tex_template=mytemplate).move_to([side_ewg5.get_center()[0],0.98,0])
         side_ewg_heading.move_to([0,1.72,0])
         side_ewg_group=VGroup(side_ewg_heading,side_ewg_row,side_ewg1_label,side_ewg2_label,side_ewg3_label,side_ewg4_label,side_ewg5_label)
 
         #红叉的方框只用来定尺寸和位置，不加入画面
-        side_ewg1_cross=Cross(Rectangle(width=max(side_ewg1_mob.width,side_ewg1_label.width)+0.32,height=side_ewg1_label.get_top()[1]-side_ewg1_mob.get_bottom()[1]+0.28).move_to([side_ewg1_mob.get_center()[0],(side_ewg1_label.get_top()[1]+side_ewg1_mob.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
-        side_ewg2_cross=Cross(Rectangle(width=max(side_ewg2_mob.width,side_ewg2_label.width)+0.32,height=side_ewg2_label.get_top()[1]-side_ewg2_mob.get_bottom()[1]+0.28).move_to([side_ewg2_mob.get_center()[0],(side_ewg2_label.get_top()[1]+side_ewg2_mob.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
+        side_ewg1_cross=Cross(Rectangle(width=max(side_ewg1.width,side_ewg1_label.width)+0.32,height=side_ewg1_label.get_top()[1]-side_ewg1.get_bottom()[1]+0.28).move_to([side_ewg1.get_center()[0],(side_ewg1_label.get_top()[1]+side_ewg1.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
+        side_ewg2_cross=Cross(Rectangle(width=max(side_ewg2.width,side_ewg2_label.width)+0.32,height=side_ewg2_label.get_top()[1]-side_ewg2.get_bottom()[1]+0.28).move_to([side_ewg2.get_center()[0],(side_ewg2_label.get_top()[1]+side_ewg2.get_bottom()[1])/2,0]),stroke_color=RED,stroke_width=6)
 
         #t33（音频 6.65 s）：常见的吸电子基团——标题与五个基团的结构式一起出现
         self.play(ShowText(text_to=text33,sound="text33.mp3"),FadeIn(side_ewg_group),run_time=1.5)
