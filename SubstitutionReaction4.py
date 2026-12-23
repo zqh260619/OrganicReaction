@@ -609,11 +609,11 @@ class test(Scene):
         side_ewg5.add_open_bond(atom="P1",direction=180*DEGREES)
 
         side_ewg_row=VGroup(side_ewg1,side_ewg2,side_ewg3,side_ewg4,side_ewg5).arrange(RIGHT,buff=0.8).move_to([0,-0.55,0])
-        side_ewg1_label=MathTex(r"\mathrm{-COR}",font_size=30,tex_template=mytemplate).move_to([side_ewg1.get_center()[0],0.98,0])
-        side_ewg2_label=MathTex(r"\mathrm{-COOR}",font_size=30,tex_template=mytemplate).move_to([side_ewg2.get_center()[0],0.98,0])
-        side_ewg3_label=MathTex(r"\mathrm{-SO_2R}",font_size=30,tex_template=mytemplate).move_to([side_ewg3.get_center()[0],0.98,0])
-        side_ewg4_label=MathTex(r"\mathrm{-CN}",font_size=30,tex_template=mytemplate).move_to([side_ewg4.get_center()[0],0.98,0])
-        side_ewg5_label=MathTex(r"\mathrm{-PO(OR)_2}",font_size=30,tex_template=mytemplate).move_to([side_ewg5.get_center()[0],0.98,0])
+        side_ewg1_label=MathTex(r"\text{酮羰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg1.get_center()[0],0.98,0])
+        side_ewg2_label=MathTex(r"\text{酯基}",font_size=30,tex_template=mytemplate).move_to([side_ewg2.get_center()[0],0.98,0])
+        side_ewg3_label=MathTex(r"\text{磺酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg3.get_center()[0],0.98,0])
+        side_ewg4_label=MathTex(r"\text{氰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg4.get_center()[0],0.98,0])
+        side_ewg5_label=MathTex(r"\text{二烷氧基磷酰基}",font_size=30,tex_template=mytemplate).move_to([side_ewg5.get_center()[0],0.98,0])
         side_ewg_heading.move_to([0,1.72,0])
         side_ewg_group=VGroup(side_ewg_heading,side_ewg_row,side_ewg1_label,side_ewg2_label,side_ewg3_label,side_ewg4_label,side_ewg5_label)
 
