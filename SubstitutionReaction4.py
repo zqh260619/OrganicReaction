@@ -1359,7 +1359,14 @@ class test(Scene):
                              bond_type=BondType.NORMAL_BOND,adjacency="P1",text_offset=side8_OEt_offset)
         side8_group=VGroup(side8_one,side8_two,side8_three).arrange(RIGHT,buff=0.9).move_to(ORIGIN)
         self.play(FadeIn(side8_group,run_time=0.8),ShowText(text_from=text31,text_to=text32,sound="text32.mp3"))
-        self.wait(5.35)
+        self.wait(6.35)
 
         #收尾：画面上的对象一起淡出
         self.play(*[FadeOut(mob) for mob in self.mobjects],run_time=0.5)
+        self.wait(1)
+
+        #-----------------------S_NR1Ar mechanism-----------------------
+
+        SNR1Ar_mechanism=Title(text=r"\mathrm{S_{NR}1Ar}\text{（芳香自由基取代）}")
+        self.play(Write(SNR1Ar_mechanism))
+        self.wait(1)
